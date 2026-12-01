@@ -1,500 +1,470 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARENA CS2 — Matchmaking</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FACEIT ARENA • CS2 Matchmaking</title>
   <style>
     :root {
-      --bg: #0f1014;
-      --panel: #171920;
-      --panel-2: #1f222c;
-      --border: #2a2e3b;
+      --bg: #121212;
+      --sidebar: #161616;
+      --card: #1c1c1c;
+      --card-hover: #242424;
+      --border: #2a2a2a;
       --accent: #ff5500;
       --accent-hover: #ff6a1f;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --green: #22c55e;
+      --red: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: radial-gradient(circle at top right, #1d1512 0%, var(--bg) 45%); color: var(--text); min-height: 100vh; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; overflow-x: hidden; }
 
-    /* Header */
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 32px; background: rgba(23, 25, 32, 0.92);
-      border-bottom: 1px solid var(--border); backdrop-filter: blur(10px);
-      position: sticky; top: 0; z-index: 20;
+    /* Sidebar */
+    .sidebar {
+      width: 220px; background: var(--sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 20px 14px; gap: 8px; flex-shrink: 0;
     }
-    .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 900; letter-spacing: 1.5px; }
-    .logo-mark {
-      width: 34px; height: 34px; background: var(--accent); border-radius: 7px;
-      display: grid; place-items: center; color: #000; font-weight: 900; font-size: 18px;
-      box-shadow: 0 0 18px rgba(255, 85, 0, 0.45);
+    .logo {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px 20px;
+      font-weight: 900; font-size: 20px; letter-spacing: 1px; color: #fff;
     }
     .logo span { color: var(--accent); }
-
-    .btn {
-      background: var(--accent); color: #fff; border: none; padding: 11px 22px;
-      border-radius: 7px; font-weight: 800; letter-spacing: .5px; cursor: pointer;
-      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      transition: .18s;
+    .nav-btn {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 8px;
+      background: transparent; border: none; color: var(--muted); font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: left; transition: 0.15s;
     }
-    .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-    .btn-steam { background: #171a21; border: 1px solid #66c0f4; color: #66c0f4; }
-    .btn-steam:hover { background: #202836; }
-    .btn-ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); padding: 8px 14px; font-size: 13px; }
-    .btn-ghost:hover { color: #fff; border-color: #444; background: #262a36; }
+    .nav-btn:hover { background: var(--card); color: #fff; }
+    .nav-btn.active { background: rgba(255, 85, 0, 0.14); color: var(--accent); border-left: 3px solid var(--accent); }
 
-    /* Level Badges */
-    .lvl-circle {
-      width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center;
-      font-weight: 900; font-size: 13px; border: 2px solid currentColor; flex-shrink: 0;
-      background: rgba(0,0,0,0.45);
+    /* Main Layout */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 68px; background: var(--sidebar); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
     }
-    .lvl-1 { color: #d1d5db; }
-    .lvl-2, .lvl-3 { color: #22c55e; }
-    .lvl-4, .lvl-5, .lvl-6, .lvl-7 { color: #facc15; }
-    .lvl-8, .lvl-9 { color: #ff7b00; }
-    .lvl-10 { color: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,.5); }
-
-    /* Profile in header */
+    .topbar-title { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
     .user-box { display: flex; align-items: center; gap: 14px; }
-    .elo-mini { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-    .elo-bar { width: 110px; height: 5px; background: #2a2e3b; border-radius: 4px; overflow: hidden; }
-    .elo-fill { height: 100%; background: var(--accent); transition: width .3s; }
-    .user-box img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--border); object-fit: cover; }
-
-    /* Main layout */
-    .container { max-width: 1060px; margin: 32px auto; padding: 0 20px; }
-    .hero-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px;
+    .user-chip {
+      display: flex; align-items: center; gap: 10px; background: var(--card);
+      border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px;
     }
-    .stat-box {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px;
-      display: flex; justify-content: space-between; align-items: center;
+    .user-chip img { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; }
+    .user-elo { font-size: 12px; color: var(--muted); }
+    .btn {
+      background: var(--accent); color: #fff; border: none; padding: 10px 18px; border-radius: 6px;
+      font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px;
+      cursor: pointer; transition: 0.15s;
     }
-    .stat-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
-    .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
-    .online-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 6px; box-shadow: 0 0 8px var(--green); }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-ghost { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .btn-ghost:hover { background: var(--card-hover); }
 
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 26px; margin-bottom: 22px;
+    .content { padding: 28px; max-width: 1240px; width: 100%; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* Level Badges (FACEIT style) */
+    .lvl-badge {
+      width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center;
+      justify-content: center; font-weight: 900; font-size: 13px; border: 2px solid; flex-shrink: 0;
     }
-    .section-title { font-size: 14px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 14px; }
+    .lvl-1 { border-color: #d1d5db; color: #d1d5db; }
+    .lvl-2, .lvl-3 { border-color: #22c55e; color: #22c55e; }
+    .lvl-4, .lvl-5, .lvl-6, .lvl-7 { border-color: #facc15; color: #facc15; }
+    .lvl-8, .lvl-9 { border-color: #f97316; color: #f97316; }
+    .lvl-10 { border-color: #ef4444; color: #ef4444; background: rgba(239, 68, 68, 0.15); }
 
-    /* Modes */
-    .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    /* Play View */
+    .hero-play {
+      background: linear-gradient(135deg, #1f1f1f 0%, #161616 100%);
+      border: 1px solid var(--border); border-radius: 12px; padding: 32px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px;
+    }
+    .modes { display: flex; gap: 12px; margin-top: 16px; }
     .mode-card {
-      background: linear-gradient(135deg, #1f222c 0%, #161820 100%);
-      padding: 22px; border-radius: 10px; border: 2px solid var(--border);
-      cursor: pointer; transition: .2s; position: relative; overflow: hidden;
+      background: var(--bg); border: 2px solid var(--border); border-radius: 10px;
+      padding: 16px 22px; cursor: pointer; transition: 0.15s; min-width: 170px;
     }
-    .mode-card:hover { border-color: #4b5267; }
-    .mode-card.active {
-      border-color: var(--accent);
-      background: linear-gradient(135deg, rgba(255,85,0,0.14) 0%, #171920 70%);
-      box-shadow: 0 0 24px rgba(255, 85, 0, 0.14);
-    }
-    .mode-badge {
-      display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px;
-      border-radius: 4px; background: rgba(255,85,0,0.2); color: var(--accent); margin-bottom: 10px;
-    }
-    .mode-card h3 { font-size: 20px; margin-bottom: 6px; }
-    .mode-card p { color: var(--muted); font-size: 13px; }
-
-    /* Maps Grid */
-    .maps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
-    .map-card {
-      height: 102px; border-radius: 9px; border: 1px solid var(--border); position: relative;
-      overflow: hidden; display: flex; align-items: flex-end; padding: 12px 14px;
-      background-size: cover; background-position: center;
-    }
-    .map-card::before {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(15,16,20,0.15) 0%, rgba(15,16,20,0.92) 100%);
-    }
-    .map-info { position: relative; z-index: 2; }
-    .map-name { font-weight: 800; font-size: 16px; letter-spacing: .5px; }
-    .map-sub { font-size: 11px; color: var(--accent); text-transform: uppercase; font-weight: 700; }
-
-    /* Stylized Map Gradients */
-    .bg-inferno { background: linear-gradient(135deg, #7c2d12, #431407, #1c1917); }
-    .bg-nuke { background: linear-gradient(135deg, #1e3a5f, #0f172a, #1e293b); }
-    .bg-mirage { background: linear-gradient(135deg, #78350f, #451a03, #292524); }
-    .bg-dust2 { background: linear-gradient(135deg, #854d0e, #422006, #1c1917); }
-
-    /* Queue Bar */
-    .play-bar { display: flex; align-items: center; gap: 16px; }
-    .play-btn-big { flex: 1; padding: 16px; font-size: 17px; text-transform: uppercase; }
-    .searching-box {
-      display: none; align-items: center; justify-content: space-between;
-      background: rgba(255,85,0,0.1); border: 1px solid var(--accent);
-      border-radius: 9px; padding: 14px 20px; width: 100%;
-    }
-    .pulse { animation: pulse 1.3s infinite; color: var(--accent); font-weight: 800; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
-
-    /* Match Found Modal */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
-      z-index: 50; place-items: center; backdrop-filter: blur(6px);
-    }
-    .modal {
-      background: var(--panel); border: 2px solid var(--accent); border-radius: 14px;
-      padding: 32px; width: 92%; max-width: 420px; text-align: center;
-      box-shadow: 0 0 50px rgba(255, 85, 0, 0.35);
-    }
-    .modal h2 { font-size: 26px; letter-spacing: 1px; margin-bottom: 8px; }
-    .timer-ring { font-size: 42px; font-weight: 900; color: var(--accent); margin: 16px 0; }
+    .mode-card:hover { border-color: #444; }
+    .mode-card.active { border-color: var(--accent); background: rgba(255, 85, 0, 0.08); }
+    .mode-card h3 { font-size: 16px; margin-bottom: 4px; }
+    .mode-card p { font-size: 12px; color: var(--muted); }
+    .play-big { padding: 18px 46px; font-size: 16px; border-radius: 8px; box-shadow: 0 0 24px rgba(255,85,0,0.35); }
 
     /* Match Room */
-    #match-room { display: none; }
-    .match-header {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
-      padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    .match-grid { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 20px; align-items: start; }
+    .team-box, .center-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
     }
-    .teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
-    .team-col { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-    .team-title { font-size: 13px; font-weight: 800; letter-spacing: 1px; margin-bottom: 12px; display: flex; justify-content: space-between; }
-    .team-ct { color: #60a5fa; }
-    .team-t { color: #f59e0b; }
-
+    .team-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+      font-weight: 800; font-size: 14px; text-transform: uppercase;
+    }
     .player-row {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 10px; border-radius: 7px; background: rgba(15,16,20,0.55); margin-bottom: 8px;
+      padding: 10px 12px; border-radius: 8px; background: var(--bg); margin-bottom: 8px;
+      border: 1px solid transparent;
     }
-    .player-row:last-child { margin-bottom: 0; }
-    .player-row.is-me { border: 1px solid var(--accent); background: rgba(255,85,0,0.08); }
+    .player-row.is-me { border-color: var(--accent); background: rgba(255, 85, 0, 0.08); }
     .p-left { display: flex; align-items: center; gap: 10px; }
-    .p-left img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-    .p-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
-    .medal { font-size: 12px; opacity: .9; }
+    .p-left img { width: 32px; height: 32px; border-radius: 6px; }
     .p-right { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
 
-    .connect-panel {
-      background: #101218; border: 1px solid var(--border); border-radius: 10px;
-      padding: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    /* Veto Maps */
+    .veto-status {
+      text-align: center; padding: 12px; border-radius: 8px; margin-bottom: 16px;
+      background: rgba(255, 85, 0, 0.12); border: 1px solid rgba(255, 85, 0, 0.35);
+      font-weight: 700; font-size: 14px; color: #fff;
     }
-    .connect-cmd {
-      font-family: 'Consolas', monospace; color: #4ade80; font-size: 15px;
-      background: #090a0d; padding: 10px 14px; border-radius: 6px; border: 1px solid #1f2937;
-      cursor: pointer;
+    .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .map-card {
+      position: relative; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px; cursor: pointer; transition: 0.15s;
+      display: flex; align-items: center; justify-content: space-between;
     }
-    @media (max-width: 720px) {
-      .modes, .teams-grid, .hero-stats { grid-template-columns: 1fr; }
+    .map-card:hover:not(.banned):not(.picked) { border-color: var(--red); background: rgba(239, 68, 68, 0.1); }
+    .map-card.banned { opacity: 0.32; cursor: not-allowed; text-decoration: line-through; }
+    .map-card.picked { border-color: var(--green); background: rgba(34, 197, 94, 0.14); cursor: default; }
+    .map-tag { font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 4px; text-transform: uppercase; }
+    .tag-ban { background: var(--red); color: #fff; }
+    .tag-pick { background: var(--green); color: #000; }
+
+    /* Connect Panel */
+    .connect-box { text-align: center; padding: 10px 0; }
+    .connect-ip {
+      background: #0d0d0d; border: 1px solid var(--border); padding: 12px; border-radius: 8px;
+      font-family: monospace; font-size: 14px; margin: 14px 0; color: var(--accent);
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      display: flex; align-items: center; justify-content: center; z-index: 100;
+    }
+    .modal {
+      background: var(--card); border: 2px solid var(--accent); border-radius: 14px;
+      padding: 36px 48px; text-align: center; box-shadow: 0 0 50px rgba(255, 85, 0, 0.3);
+    }
+    .modal h2 { font-size: 24px; margin-bottom: 8px; text-transform: uppercase; }
+    .modal p { color: var(--muted); margin-bottom: 24px; }
+
+    @media (max-width: 960px) {
+      .match-grid { grid-template-columns: 1fr; }
+      .sidebar { width: 72px; padding: 14px 8px; }
+      .logo span, .nav-btn span { display: none; }
     }
   </style>
 </head>
 <body>
+  <aside class="sidebar">
+    <div class="logo">⚡ <span>FACEIT</span></div>
+    <button class="nav-btn active" onclick="showTab('play', this)">🎮 <span>Играть</span></button>
+    <button class="nav-btn" onclick="showTab('leaderboard', this)">🏆 <span>Топ мира</span></button>
+  </aside>
 
-<header>
-  <div class="logo">
-    <div class="logo-mark">A</div>
-    ARENA <span>CS2</span>
-  </div>
-  <div id="auth-area">
-    <a class="btn btn-steam" id="steam-login-btn" href="#">Войти через Steam</a>
-  </div>
-</header>
-
-<div class="container">
-  <div class="hero-stats">
-    <div class="stat-box">
-      <div>
-        <div class="stat-label">Статус платформы</div>
-        <div class="stat-val" style="font-size:16px;"><span class="online-dot"></span>Серверы онлайн</div>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="page-title">CS2 Matchmaking</div>
+      <div class="user-box" id="user-box">
+        <button class="btn" onclick="loginSteam()">Войти через Steam</button>
       </div>
-    </div>
-    <div class="stat-box">
-      <div>
-        <div class="stat-label">В поиске сейчас</div>
-        <div class="stat-val" id="online-count">142</div>
-      </div>
-    </div>
-    <div class="stat-box">
-      <div>
-        <div class="stat-label">Огонь по своим</div>
-        <div class="stat-val" style="font-size:16px; color:#4ade80;">ОТКЛЮЧЁН</div>
-      </div>
-    </div>
-  </div>
+    </header>
 
-  <!-- Лобби -->
-  <div class="card" id="lobby">
-    <div class="section-title">1. Выберите игровой режим</div>
-    <div class="modes">
-      <div class="mode-card active" onclick="selectMode('1v1', this)">
-        <div class="mode-badge">WINGMAN • 1 НА 1</div>
-        <h3>1v1 Напарники</h3>
-        <p>Маленькие карты • До 9 побед • Без урона по союзникам • Рейтинговый ELO</p>
-      </div>
-      <div class="mode-card" onclick="selectMode('5v5', this)">
-        <div class="mode-badge">COMPETITIVE • 5 НА 5</div>
-        <h3>5v5 Дефолт</h3>
-        <p>Классический соревновательный • До 13 побед • Без урона по своим • ELO</p>
-      </div>
-    </div>
-
-    <div class="section-title">2. Пул карт режима</div>
-    <div class="maps-grid" id="map-list"></div>
-
-    <div class="play-bar">
-      <button class="btn play-btn-big" id="play-btn" onclick="startSearch()">НАЙТИ МАТЧ</button>
-      <div class="searching-box" id="searching-box">
-        <div>
-          <span class="pulse">● ПОИСК ИГРОКОВ...</span>
-          <span id="search-timer" style="margin-left:12px; color:#ccc; font-family:monospace;">00:00</span>
-        </div>
-        <button class="btn btn-ghost" onclick="cancelSearch()">Отмена</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Комната матча -->
-  <div class="card" id="match-room">
-    <div class="match-header">
-      <div>
-        <div class="section-title" style="margin-bottom:4px;">МАТЧ ГОТОВ • <span id="room-mode" style="color:var(--accent);"></span></div>
-        <h2 style="font-size:26px;">Карта: <span id="room-map" style="color:var(--accent);"></span></h2>
-      </div>
-      <button class="btn btn-ghost" onclick="leaveRoom()">← Вернуться в лобби</button>
-    </div>
-
-    <div class="teams-grid">
-      <div class="team-col">
-        <div class="team-title team-ct"><span>COUNTER-TERRORISTS</span><span id="avg-ct"></span></div>
-        <div id="team-ct-list"></div>
-      </div>
-      <div class="team-col">
-        <div class="team-title team-t"><span>TERRORISTS</span><span id="avg-t"></span></div>
-        <div id="team-t-list"></div>
-      </div>
-    </div>
-
-    <div class="connect-panel">
-      <div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Консоль CS2 (нажми, чтобы скопировать):</div>
-        <div class="connect-cmd" id="connect-cmd" onclick="copyConnect()">connect 127.0.0.1:27015</div>
-      </div>
-      <a class="btn" id="steam-connect-btn" href="#" style="padding:14px 26px; font-size:15px;">ЗАЙТИ НА СЕРВЕР</a>
-    </div>
-  </div>
-</div>
-
-<!-- Модалка принятия матча -->
-<div class="modal-backdrop" id="accept-modal">
-  <div class="modal">
-    <div style="color:var(--accent); font-weight:800; font-size:13px; letter-spacing:2px;">МАТЧ НАЙДЕН</div>
-    <h2 id="modal-mode-title">5v5 • DE_MIRAGE</h2>
-    <p style="color:var(--muted); font-size:14px;">Сервер настраивает карту и готов к подключению</p>
-    <div class="timer-ring" id="accept-countdown">15</div>
-    <button class="btn" style="width:100%; padding:15px; font-size:16px;" onclick="acceptMatch()">ПРИНЯТЬ МАТЧ</button>
-  </div>
-</div>
-
-<script>
-  const BACKEND_URL = 'http://localhost:3000';
-  const MAPS = {
-    '1v1': [
-      { id: 'de_inferno', name: 'Inferno', sub: 'Wingman 1v1', cls: 'bg-inferno' },
-      { id: 'de_nuke', name: 'Nuke', sub: 'Wingman 1v1', cls: 'bg-nuke' }
-    ],
-    '5v5': [
-      { id: 'de_inferno', name: 'Inferno', sub: 'Competitive 5v5', cls: 'bg-inferno' },
-      { id: 'de_nuke', name: 'Nuke', sub: 'Competitive 5v5', cls: 'bg-nuke' },
-      { id: 'de_mirage', name: 'Mirage', sub: 'Competitive 5v5', cls: 'bg-mirage' },
-      { id: 'de_dust2', name: 'Dust II', sub: 'Competitive 5v5', cls: 'bg-dust2' }
-    ]
-  };
-
-  let currentMode = '1v1';
-  let currentUser = null;
-  let pendingMatch = null;
-  let searchInterval = null;
-  let acceptInterval = null;
-
-  document.getElementById('steam-login-btn').href = `${BACKEND_URL}/auth/steam`;
-  document.getElementById('online-count').innerText = 118 + Math.floor(Math.random() * 65);
-
-  function selectMode(mode, el) {
-    currentMode = mode;
-    document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
-    el.classList.add('active');
-    renderMaps();
-  }
-
-  function renderMaps() {
-    const list = document.getElementById('map-list');
-    list.innerHTML = MAPS[currentMode].map(m => `
-      <div class="map-card ${m.cls}">
-        <div class="map-info">
-          <div class="map-sub">${m.sub}</div>
-          <div class="map-name">${m.name}</div>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function getEloProgress(elo) {
-    const thresholds = [0, 500, 750, 900, 1050, 1200, 1350, 1530, 1750, 2000, 3000];
-    for (let i = 0; i < thresholds.length - 1; i++) {
-      if (elo < thresholds[i + 1]) {
-        return Math.min(100, Math.max(5, ((elo - thresholds[i]) / (thresholds[i + 1] - thresholds[i])) * 100));
-      }
-    }
-    return 100;
-  }
-
-  async function loadUser() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('steamId')) {
-      localStorage.setItem('steamId', params.get('steamId'));
-      window.history.replaceState({}, '', window.location.pathname);
-    }
-    const steamId = localStorage.getItem('steamId');
-    if (!steamId) return;
-
-    try {
-      const res = await fetch(`${BACKEND_URL}/api/user/${steamId}`);
-      if (!res.ok) return;
-      currentUser = await res.json();
-      const pct = getEloProgress(currentUser.elo);
-      document.getElementById('auth-area').innerHTML = `
-        <div class="user-box">
-          <div class="elo-mini">
-            <div style="font-size:13px; font-weight:700;">${currentUser.elo} ELO</div>
-            <div class="elo-bar"><div class="elo-fill" style="width:${pct}%"></div></div>
+    <div class="content">
+      <!-- TAB: PLAY -->
+      <section id="tab-play">
+        <div class="hero-play" id="lobby-panel">
+          <div>
+            <h1 style="font-size:28px; margin-bottom:6px;">COUNTER-STRIKE 2</h1>
+            <p style="color:var(--muted); font-size:14px;">Выберите режим и начните поиск. После принятия матча откроется бан карт (Veto).</p>
+            <div class="modes">
+              <div class="mode-card active" id="mode-5v5" onclick="selectMode('5v5')">
+                <h3>5v5 Competitive</h3>
+                <p>Классический пул • 7 карт</p>
+              </div>
+              <div class="mode-card" id="mode-1v1" onclick="selectMode('1v1')">
+                <h3>1v1 Wingman</h3>
+                <p>Дуэль • 5 карт</p>
+              </div>
+            </div>
           </div>
-          <div class="lvl-circle lvl-${currentUser.level}">${currentUser.level}</div>
-          <img src="${currentUser.avatar}" alt="ava">
-          <strong>${currentUser.username}</strong>
-          <button class="btn btn-ghost" onclick="logout()">Выйти</button>
+          <button class="btn play-big" id="play-btn" onclick="findMatch()">ИГРАТЬ</button>
         </div>
-      `;
-    } catch (e) {}
-  }
 
-  function logout() {
-    localStorage.removeItem('steamId');
-    location.reload();
-  }
+        <!-- MATCH ROOM -->
+        <div id="match-room" class="hidden">
+          <div class="match-grid">
+            <div class="team-box">
+              <div class="team-header"><span style="color:#60a5fa;">TEAM CT (ТВОЯ)</span><span>CAPTAIN</span></div>
+              <div id="team-ct"></div>
+            </div>
 
-  async function startSearch() {
-    if (!currentUser) {
-      alert('Войдите через Steam, чтобы начать поиск матча.');
-      return;
+            <div class="center-box">
+              <div id="veto-panel">
+                <div class="veto-status" id="veto-status">ТВОЙ ХОД: ЗАБАНЬ КАРТУ</div>
+                <div class="map-grid" id="veto-maps"></div>
+              </div>
+
+              <div id="connect-panel" class="connect-box hidden">
+                <div style="font-size:12px; color:var(--green); font-weight:800; text-transform:uppercase;">МАТЧ ГОТОВ</div>
+                <h2 id="picked-map-name" style="font-size:26px; margin-top:4px;">DE_MIRAGE</h2>
+                <div class="connect-ip" id="connect-cmd">connect 127.0.0.1:27015</div>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                  <a id="steam-connect" href="steam://connect/127.0.0.1:27015" class="btn" style="text-decoration:none;">ПОДКЛЮЧИТЬСЯ</a>
+                  <button class="btn btn-ghost" onclick="copyConnect()">КОПИРОВАТЬ IP</button>
+                  <button class="btn btn-ghost" onclick="leaveMatch()">ЗАВЕРШИТЬ</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="team-box">
+              <div class="team-header"><span style="color:#f59e0b;">TEAM T</span><span>OPPONENTS</span></div>
+              <div id="team-t"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: LEADERBOARD -->
+      <section id="tab-leaderboard" class="hidden">
+        <div class="team-box">
+          <div class="team-header"><span>🏆 ТОП МИРА • РЕЙТИНГ ELO</span><span>СЕЗОН 1</span></div>
+          <div id="leaderboard-list">Загрузка рейтинга...</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL: MATCH FOUND -->
+  <div class="modal-bg hidden" id="accept-modal">
+    <div class="modal">
+      <h2>МАТЧ НАЙДЕН!</h2>
+      <p id="accept-sub">Режим 5v5 • Примите игру, чтобы перейти к бану карт</p>
+      <button class="btn play-big" onclick="acceptMatch()">ПРИНЯТЬ</button>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND_URL = 'http://localhost:3000';
+    const MAP_POOLS = {
+      '5v5': [
+        { id: 'de_mirage', name: 'Mirage' },
+        { id: 'de_inferno', name: 'Inferno' },
+        { id: 'de_nuke', name: 'Nuke' },
+        { id: 'de_dust2', name: 'Dust 2' },
+        { id: 'de_ancient', name: 'Ancient' },
+        { id: 'de_anubis', name: 'Anubis' },
+        { id: 'de_overpass', name: 'Overpass' }
+      ],
+      '1v1': [
+        { id: 'de_inferno', name: 'Inferno' },
+        { id: 'de_nuke', name: 'Nuke' },
+        { id: 'de_mirage', name: 'Mirage' },
+        { id: 'de_overpass', name: 'Overpass' },
+        { id: 'de_vertigo', name: 'Vertigo' }
+      ]
+    };
+
+    let currentUser = null;
+    let selectedMode = '5v5';
+    let matchData = null;
+    let vetoMaps = [];
+    let isPlayerTurn = true;
+
+    function loginSteam() {
+      window.location.href = `${BACKEND_URL}/auth/steam`;
     }
-    document.getElementById('play-btn').style.display = 'none';
-    document.getElementById('searching-box').style.display = 'flex';
 
-    let sec = 0;
-    document.getElementById('search-timer').innerText = '00:00';
-    searchInterval = setInterval(() => {
-      sec++;
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      document.getElementById('search-timer').innerText = `${m}:${s}`;
-    }, 1000);
+    function showTab(tab, btn) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('tab-play').classList.toggle('hidden', tab !== 'play');
+      document.getElementById('tab-leaderboard').classList.toggle('hidden', tab !== 'leaderboard');
+      document.getElementById('page-title').textContent = tab === 'play' ? 'CS2 Matchmaking' : 'Топ мира';
+      if (tab === 'leaderboard') loadLeaderboard();
+    }
 
-    // Небольшая пауза подбора игроков (2–4 сек), затем запрос к локальному серверу
-    setTimeout(async () => {
-      if (!searchInterval) return;
+    function selectMode(mode) {
+      selectedMode = mode;
+      document.getElementById('mode-5v5').classList.toggle('active', mode === '5v5');
+      document.getElementById('mode-1v1').classList.toggle('active', mode === '1v1');
+    }
+
+    async function loadUser() {
+      const params = new URLSearchParams(window.location.search);
+      const urlSteamId = params.get('steamId');
+      if (urlSteamId) {
+        localStorage.setItem('steamId', urlSteamId);
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      const steamId = localStorage.getItem('steamId');
+      if (!steamId) return;
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/user/${steamId}`);
+        if (!res.ok) return;
+        currentUser = await res.json();
+        document.getElementById('user-box').innerHTML = `
+          <div class="user-chip">
+            <img src="${currentUser.avatar}" alt="">
+            <div>
+              <div style="font-weight:700; font-size:14px;">${currentUser.username}</div>
+              <div class="user-elo">${currentUser.elo} ELO</div>
+            </div>
+            <div class="lvl-badge lvl-${currentUser.level}">${currentUser.level}</div>
+          </div>
+          <button class="btn btn-ghost" onclick="localStorage.removeItem('steamId'); location.reload();">Выйти</button>
+        `;
+      } catch (e) {}
+    }
+
+    async function findMatch() {
+      if (!currentUser) return loginSteam();
+      const btn = document.getElementById('play-btn');
+      btn.textContent = 'ПОИСК...';
+      btn.disabled = true;
+
       try {
         const res = await fetch(`${BACKEND_URL}/api/queue`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode: currentMode, steamId: currentUser.steamId })
+          body: JSON.stringify({ mode: selectedMode, steamId: currentUser.steamId })
         });
-        pendingMatch = await res.json();
-        cancelSearch();
-        openAcceptModal(pendingMatch);
+        matchData = await res.json();
+        document.getElementById('accept-sub').textContent = `Режим ${selectedMode.toUpperCase()} • Примите игру для бана карт`;
+        document.getElementById('accept-modal').classList.remove('hidden');
       } catch (e) {
-        cancelSearch();
-        alert('Не удалось связаться с локальным сервером (node server.js).');
+        alert('Бэкенд не запущен! Запусти START_ARENA.bat');
+      } finally {
+        btn.textContent = 'ИГРАТЬ';
+        btn.disabled = false;
       }
-    }, 2500);
-  }
+    }
 
-  function cancelSearch() {
-    clearInterval(searchInterval);
-    searchInterval = null;
-    document.getElementById('play-btn').style.display = 'inline-flex';
-    document.getElementById('searching-box').style.display = 'none';
-  }
+    function acceptMatch() {
+      document.getElementById('accept-modal').classList.add('hidden');
+      document.getElementById('lobby-panel').classList.add('hidden');
+      document.getElementById('match-room').classList.remove('hidden');
+      document.getElementById('veto-panel').classList.remove('hidden');
+      document.getElementById('connect-panel').classList.add('hidden');
 
-  function openAcceptModal(match) {
-    document.getElementById('modal-mode-title').innerText = `${match.mode.toUpperCase()} • ${match.map.toUpperCase()}`;
-    document.getElementById('accept-modal').style.display = 'grid';
-    let left = 15;
-    document.getElementById('accept-countdown').innerText = left;
-    clearInterval(acceptInterval);
-    acceptInterval = setInterval(() => {
-      left--;
-      document.getElementById('accept-countdown').innerText = left;
-      if (left <= 0) {
-        clearInterval(acceptInterval);
-        document.getElementById('accept-modal').style.display = 'none';
-      }
-    }, 1000);
-  }
+      renderTeam('team-ct', matchData.teams.ct);
+      renderTeam('team-t', matchData.teams.t);
 
-  function acceptMatch() {
-    clearInterval(acceptInterval);
-    document.getElementById('accept-modal').style.display = 'none';
-    showMatchRoom(pendingMatch);
-  }
+      vetoMaps = MAP_POOLS[selectedMode].map(m => ({ ...m, status: 'open' }));
+      isPlayerTurn = true;
+      renderVeto();
+    }
 
-  function renderTeam(players) {
-    return players.map(p => `
-      <div class="player-row ${p.steamId === currentUser.steamId ? 'is-me' : ''}">
-        <div class="p-left">
-          <img src="${p.avatar}" alt="">
-          <div class="p-name">
-            ${p.username}
-            <span class="medal" title="Медаль за службу">${p.medal || ''}</span>
+    function renderTeam(elId, players) {
+      document.getElementById(elId).innerHTML = players.map(p => `
+        <div class="player-row ${p.steamId === currentUser.steamId ? 'is-me' : ''}">
+          <div class="p-left">
+            <img src="${p.avatar}" alt="">
+            <div style="font-weight:700; font-size:14px;">${p.username}</div>
+          </div>
+          <div class="p-right">
+            <span>${p.elo}</span>
+            <div class="lvl-badge lvl-${p.level}">${p.level}</div>
           </div>
         </div>
-        <div class="p-right">
-          <span>${p.elo} ELO</span>
-          <div class="lvl-circle lvl-${p.level}">${p.level}</div>
+      `).join('');
+    }
+
+    function renderVeto() {
+      const openMaps = vetoMaps.filter(m => m.status === 'open');
+      const statusEl = document.getElementById('veto-status');
+
+      if (openMaps.length === 1) {
+        openMaps[0].status = 'picked';
+        statusEl.textContent = `ВЫБРАНА КАРТА: ${openMaps[0].name.toUpperCase()}`;
+        startFinalMap(openMaps[0]);
+      } else {
+        statusEl.textContent = isPlayerTurn ? 'ТВОЙ ХОД: НАЖМИ НА КАРТУ, ЧТОБЫ ЗАБАНИТЬ' : 'ХОД СОПЕРНИКА: БАНИТ КАРТУ...';
+      }
+
+      document.getElementById('veto-maps').innerHTML = vetoMaps.map((m, idx) => `
+        <div class="map-card ${m.status}" onclick="banMap(${idx})">
+          <strong>${m.name}</strong>
+          ${m.status === 'banned' ? '<span class="map-tag tag-ban">BAN</span>' : ''}
+          ${m.status === 'picked' ? '<span class="map-tag tag-pick">PICK</span>' : ''}
         </div>
-      </div>
-    `).join('');
-  }
+      `).join('');
+    }
 
-  function showMatchRoom(match) {
-    document.getElementById('lobby').style.display = 'none';
-    document.getElementById('match-room').style.display = 'block';
-    document.getElementById('room-mode').innerText = match.mode.toUpperCase();
-    document.getElementById('room-map').innerText = match.map.replace('de_', '').toUpperCase();
-    document.getElementById('connect-cmd').innerText = `connect ${match.serverIp}`;
-    document.getElementById('steam-connect-btn').href = `steam://connect/${match.serverIp}`;
+    function banMap(idx) {
+      if (!isPlayerTurn || vetoMaps[idx].status !== 'open') return;
+      vetoMaps[idx].status = 'banned';
+      isPlayerTurn = false;
+      renderVeto();
 
-    document.getElementById('team-ct-list').innerHTML = renderTeam(match.teams.ct);
-    document.getElementById('team-t-list').innerHTML = renderTeam(match.teams.t);
+      const openMaps = vetoMaps.filter(m => m.status === 'open');
+      if (openMaps.length > 1) {
+        setTimeout(() => {
+          const botPick = openMaps[Math.floor(Math.random() * openMaps.length)];
+          botPick.status = 'banned';
+          isPlayerTurn = true;
+          renderVeto();
+        }, 850);
+      }
+    }
 
-    const avg = arr => Math.round(arr.reduce((s, x) => s + x.elo, 0) / arr.length);
-    document.getElementById('avg-ct').innerText = `AVG ${avg(match.teams.ct)} ELO`;
-    document.getElementById('avg-t').innerText = `AVG ${avg(match.teams.t)} ELO`;
-  }
+    async function startFinalMap(mapObj) {
+      try {
+        await fetch(`${BACKEND_URL}/api/start-match`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ map: mapObj.id })
+        });
+      } catch (e) {}
 
-  function leaveRoom() {
-    document.getElementById('match-room').style.display = 'none';
-    document.getElementById('lobby').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('veto-panel').classList.add('hidden');
+        document.getElementById('connect-panel').classList.remove('hidden');
+        document.getElementById('picked-map-name').textContent = mapObj.name.toUpperCase();
+        document.getElementById('connect-cmd').textContent = `connect ${matchData.serverIp}`;
+        document.getElementById('steam-connect').href = `steam://connect/${matchData.serverIp}`;
+      }, 900);
+    }
+
+    function copyConnect() {
+      navigator.clipboard.writeText(`connect ${matchData.serverIp}`);
+      alert('Команда скопирована! Вставь её в консоль CS2 (~).');
+    }
+
+    function leaveMatch() {
+      document.getElementById('match-room').classList.add('hidden');
+      document.getElementById('lobby-panel').classList.remove('hidden');
+      loadUser();
+    }
+
+    async function loadLeaderboard() {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/leaderboard`);
+        const list = await res.json();
+        const myId = localStorage.getItem('steamId');
+        document.getElementById('leaderboard-list').innerHTML = list.map((p, i) => `
+          <div class="player-row ${p.steamId === myId ? 'is-me' : ''}">
+            <div class="p-left">
+              <strong style="width:28px; color:${i < 3 ? '#facc15' : '#9ca3af'};">#${i + 1}</strong>
+              <img src="${p.avatar}" alt="">
+              <div style="font-weight:700;">${p.username}</div>
+            </div>
+            <div class="p-right">
+              <strong style="color:#fff;">${p.elo} ELO</strong>
+              <div class="lvl-badge lvl-${p.level}">${p.level}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        document.getElementById('leaderboard-list').textContent = 'Запустите START_ARENA.bat, чтобы загрузить рейтинг.';
+      }
+    }
+
     loadUser();
-  }
-
-  function copyConnect() {
-    navigator.clipboard.writeText(document.getElementById('connect-cmd').innerText);
-    alert('Команда скопирована! Вставь её в консоль CS2.');
-  }
-
-  window.addEventListener('focus', loadUser);
-  renderMaps();
-  loadUser();
-</script>
+  </script>
 </body>
 </html>
