@@ -383,7 +383,7 @@
           </div>
 
           <div class="skin-tabs" id="skin-cat-tabs">
-            <button class="skin-tab active" onclick="selectSkinCategory('knives', this)">🔪 Ножи</button>
+            <button class="skin-tab active" onclick="selectSkinCategory('knives', this)">🔪 Ножи (вкл. Наваха)</button>
             <button class="skin-tab" onclick="selectSkinCategory('weapon_ak47', this)">AK-47</button>
             <button class="skin-tab" onclick="selectSkinCategory('weapon_awp', this)">AWP</button>
             <button class="skin-tab" onclick="selectSkinCategory('weapon_m4a1_silencer', this)">M4A1-S</button>
@@ -394,7 +394,7 @@
           </div>
 
           <div class="skin-toolbar">
-            <input id="skin-search" class="skin-search" placeholder="🔍 Поиск скина (например: Karambit, Fade, Dragon Lore, Asiimov, Ruby)..." oninput="renderSkinGallery()">
+            <input id="skin-search" class="skin-search" placeholder="🔍 Поиск скина (например: Navaja, Karambit, Fade, Dragon Lore, Ruby)..." oninput="renderSkinGallery()">
             <button class="btn" onclick="saveSkinsToServer(true)">💾 Сохранить на сервер</button>
             <button class="btn btn-ghost" onclick="resetCurrentCategory()">↺ Сбросить</button>
           </div>
@@ -516,8 +516,9 @@
     };
     const WEAPON_NAMES = { awp: 'AWP Only', ak47: 'AK-47 Only', deagle: 'Deagle Only', usp: 'USP-S Pistols', any: 'Любое (Закуп)' };
 
-    // Соответствие классов ножей CS2 -> ItemDefinitionIndex
+    // Соответствие классов ножей CS2 -> ItemDefinitionIndex (добавлена Наваха: 520)
     const KNIFE_DEF_MAP = {
+      weapon_knife_gypsy_jackknife: 520,
       weapon_knife_karambit: 507,
       weapon_knife_butterfly: 515,
       weapon_knife_m9_bayonet: 508,
@@ -534,9 +535,15 @@
       weapon_knife_ursus: 519
     };
 
-    // Базовый каталог топовых скинов (подгружает реальные PNG из CS2 API поверх)
     const BASE_SKINS = {
       knives: [
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 38, weaponName: '★ Navaja Knife (Наваха)', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 415, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 416, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 409, weaponName: '★ Navaja Knife (Наваха)', name: 'Tiger Tooth', color: '#eb4b4b', bg: 'linear-gradient(135deg,#b45309,#fbbf24)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 413, weaponName: '★ Navaja Knife (Наваха)', name: 'Marble Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#dc2626,#2563eb,#facc15)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 12, weaponName: '★ Navaja Knife (Наваха)', name: 'Crimson Web', color: '#eb4b4b', bg: 'linear-gradient(135deg,#7f1d1d,#dc2626)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 59, weaponName: '★ Navaja Knife (Наваха)', name: 'Slaughter', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#f87171)', image: '' },
         { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 38, weaponName: '★ Karambit', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
         { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 415, weaponName: '★ Karambit', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
         { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 416, weaponName: '★ Karambit', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
@@ -612,7 +619,6 @@
     let isPlayerTurn = true;
     let playerCache = {};
 
-    // Подгружаем настоящие картинки-превью скинов и ножей из открытой базы CS2
     async function loadRealSkinPreviews() {
       const statusEl = document.getElementById('skin-api-status');
       try {
@@ -648,7 +654,6 @@
           });
         }
 
-        // Привязываем реальные картинки к базовым скинам + добавляем остальные из базы
         for (const cat of Object.keys(skinCatalog)) {
           const seen = new Set();
           skinCatalog[cat] = skinCatalog[cat].map(item => {
@@ -658,7 +663,7 @@
           });
           for (const ex of extraByCat[cat]) {
             const k = `${ex.weapon}_${ex.paint}`;
-            if (!seen.has(k) && skinCatalog[cat].length < 80) {
+            if (!seen.has(k) && skinCatalog[cat].length < 120) {
               seen.add(k);
               skinCatalog[cat].push(ex);
             }
