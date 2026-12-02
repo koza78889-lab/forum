@@ -158,7 +158,7 @@
     .player-row:hover { border-color: #3a3a46; }
     .player-row.is-me { border-color: var(--accent); background: rgba(255, 85, 0, 0.09); }
     .p-left { display: flex; align-items: center; gap: 10px; }
-    .p-left img { width: 34px; height: 34px; border-radius: 8px; background: #1e1e26; }
+    .p-left img { width: 34px; height: 34px; border-radius: 8px; background: #1e1e26; object-fit: cover; }
     .p-right { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
 
     /* Veto Maps */
@@ -329,9 +329,9 @@
         </div>
       </section>
 
-      <!-- TAB: PROFILE, HISTORY & FRIENDS/PARTY -->
+      <!-- TAB: PROFILE, INVENTORY, HISTORY & FRIENDS/PARTY -->
       <section id="tab-profile" class="hidden">
-        <div class="box" id="profile-box">Войдите через Steam, чтобы посмотреть профиль.</div>
+        <div class="box" id="profile-box">Войдите через Steam, чтобы посмотреть профиль и инвентарь.</div>
 
         <div class="box" style="margin-top:18px;">
           <div class="box-header"><span>📊 ИСТОРИЯ МАТЧЕЙ (НАЖМИ НА МАТЧ ДЛЯ СТАТИСТИКИ TAB)</span><span>ПОСЛЕДНИЕ 15</span></div>
@@ -404,7 +404,7 @@
 
   <!-- MODAL: FULL PLAYER / BOT PROFILE -->
   <div class="modal-bg hidden" id="player-modal" onclick="if(event.target===this)this.classList.add('hidden')">
-    <div class="modal" style="width:92%; max-width:520px; padding:28px; text-align:left;">
+    <div class="modal" style="width:92%; max-width:560px; padding:28px; text-align:left; max-height:90vh; overflow-y:auto;">
       <div id="pm-body"></div>
       <button class="btn btn-ghost" style="width:100%; margin-top:18px;" onclick="document.getElementById('player-modal').classList.add('hidden')">Закрыть</button>
     </div>
@@ -457,15 +457,22 @@
       const totalM = (p.wins || 0) + (p.losses || 0);
       const wr = p.wr || (totalM ? Math.round(((p.wins || 0) / totalM) * 100) : 54);
       const matchesCount = p.matches || totalM;
-      const skins = (p.skins || ['AK-47 | Redline', 'AWP | Asiimov', 'Karambit | Fade'])
-        .map(s => `<span class="mode-tag" style="margin:4px 6px 0 0;">🔫 ${s}</span>`).join('');
+
+      const invItems = (p.inventory && p.inventory.length)
+        ? p.inventory.map(item => `
+            <div style="background:#121216; border:1px solid #${item.rarityColor || '2c2c35'}; border-radius:8px; padding:8px; text-align:center; width:112px;">
+              ${item.icon ? `<img src="${item.icon}" style="width:74px; height:54px; object-fit:contain;">` : ''}
+              <div style="font-size:10px; color:#e5e7eb; margin-top:4px; line-height:1.2;">${item.name}</div>
+            </div>
+          `).join('')
+        : (p.skins || ['AK-47 | Redline', 'AWP | Asiimov']).map(s => `<span class="mode-tag" style="margin:4px 6px 0 0;">🔫 ${s}</span>`).join('');
 
       document.getElementById('pm-body').innerHTML = `
         <div style="display:flex; align-items:center; gap:16px; margin-bottom:18px;">
-          <img src="${p.avatar}" style="width:76px; height:76px; border-radius:14px; border:2px solid var(--accent); background:#1e1e26;">
+          <img src="${p.avatar}" style="width:76px; height:76px; border-radius:14px; border:2px solid var(--accent); background:#1e1e26; object-fit:cover;">
           <div>
             <h2 style="font-size:22px;">${p.username}</h2>
-            <div style="color:var(--accent); font-size:13px; font-weight:700; margin-top:3px;">${p.medal || '🏅 FACEIT Player'}</div>
+            <div style="color:var(--accent); font-size:13px; font-weight:700; margin-top:3px;">${p.medal || '🏅 Steam Verified'}</div>
             <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
               <div class="lvl-badge lvl-${p.level}">${p.level}</div>
               <strong style="font-size:17px;">${p.elo} ELO</strong>
@@ -478,8 +485,8 @@
           <div class="stat-card" style="padding:12px;"><span>Headshots</span><strong style="font-size:20px;">${hs}%</strong></div>
           <div class="stat-card" style="padding:12px;"><span>Winrate</span><strong style="font-size:20px; color:var(--accent);">${wr}%</strong></div>
         </div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:800;">ИНВЕНТАРЬ И СКИНЫ:</div>
-        <div>${skins}</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px; font-weight:800;">🎒 ИНВЕНТАРЬ STEAM:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; max-height:240px; overflow-y:auto;">${invItems}</div>
       `;
       document.getElementById('player-modal').classList.remove('hidden');
     }
@@ -568,11 +575,26 @@
       const partyList = (currentUser.partyUsers || [currentUser]).map(p => `${p.username} (LVL ${p.level})`).join(', ');
       const kd = currentUser.deaths ? (currentUser.kills / currentUser.deaths).toFixed(2) : '1.00';
       const hs = currentUser.kills ? Math.round(((currentUser.headshots || 0) / currentUser.kills) * 100) : 0;
+
+      const myInvHtml = (currentUser.inventory && currentUser.inventory.length)
+        ? `<div style="margin-top:18px; border-top:1px solid var(--border); padding-top:16px;">
+             <div style="font-size:12px; color:var(--muted); font-weight:800; margin-bottom:10px;">🎒 ТВОЙ РЕАЛЬНЫЙ ИНВЕНТАРЬ STEAM (${currentUser.inventory.length} ПРЕДМЕТОВ):</div>
+             <div style="display:flex; flex-wrap:wrap; gap:10px;">
+               ${currentUser.inventory.map(item => `
+                 <div style="background:#0e0e10; border:1px solid #${item.rarityColor || '2c2c35'}; border-radius:10px; padding:10px; text-align:center; width:124px;">
+                   ${item.icon ? `<img src="${item.icon}" style="width:84px; height:64px; object-fit:contain;">` : ''}
+                   <div style="font-size:11px; color:#f3f4f6; margin-top:6px; line-height:1.2;">${item.name}</div>
+                 </div>
+               `).join('')}
+             </div>
+           </div>`
+        : `<div style="margin-top:14px; font-size:12px; color:var(--muted);">🎒 Инвентарь скрыт в настройках приватности Steam (открой «Инвентарь» в Steam и перезайди на сайт).</div>`;
+
       document.getElementById('profile-box').innerHTML = `
         <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
-          <img src="${currentUser.avatar}" style="width:88px; height:88px; border-radius:14px; border:2px solid var(--accent);">
+          <img src="${currentUser.avatar}" style="width:88px; height:88px; border-radius:14px; border:2px solid var(--accent); object-fit:cover;">
           <div>
-            <div style="display:flex; align-items:center; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
               <h2 style="font-size:26px;">${currentUser.username}</h2>
               <span class="mode-tag">${currentUser.medal || '⚡ FACEIT Founder'}</span>
             </div>
@@ -588,6 +610,7 @@
             <div style="margin-top:8px; font-size:13px; color:var(--accent);">Сейчас в пати: ${partyList}</div>
           </div>
         </div>
+        ${myInvHtml}
       `;
     }
 
@@ -624,7 +647,7 @@
             return `
               <tr style="border-bottom:1px solid #222; cursor:pointer;" onclick="openProfileByKey('${key}')">
                 <td style="padding:8px; display:flex; align-items:center; gap:8px;">
-                  <img src="${r.avatar}" style="width:26px; height:26px; border-radius:6px; background:#1e1e26;">
+                  <img src="${r.avatar}" style="width:26px; height:26px; border-radius:6px; background:#1e1e26; object-fit:cover;">
                   <strong>${r.username}</strong>
                   <div class="lvl-badge lvl-${r.level}" style="width:22px; height:22px; font-size:11px;">${r.level}</div>
                 </td>
@@ -786,7 +809,7 @@
               <img src="${p.avatar}" alt="">
               <div>
                 <div style="font-weight:700; font-size:14px;">${p.username}</div>
-                <div style="font-size:11px; color:var(--muted);">${p.medal || '🏅 Player'}</div>
+                <div style="font-size:11px; color:var(--muted);">${p.medal || '🏅 Steam Verified'}</div>
               </div>
             </div>
             <div class="p-right">
@@ -882,7 +905,7 @@
                 <img src="${p.avatar}" alt="">
                 <div>
                   <div style="font-weight:700;">${p.username}</div>
-                  <div style="font-size:11px; color:var(--muted);">${p.medal || '🏅 FACEIT Player'}</div>
+                  <div style="font-size:11px; color:var(--muted);">${p.medal || '🏅 Steam Verified'}</div>
                 </div>
               </div>
               <div class="p-right">
