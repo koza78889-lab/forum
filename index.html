@@ -17,7 +17,6 @@
       --muted: #9ca3af;
       --green: #22c55e;
       --red: #ef4444;
-      --blue: #3b82f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
     body {
@@ -63,9 +62,10 @@
       border-bottom: 1px solid var(--border); display: flex; align-items: center;
       justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 16px; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .topbar-title { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
     .online-badge { background: rgba(34, 197, 94, 0.12); color: var(--green); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .party-badge { background: rgba(255, 85, 0, 0.15); color: var(--accent); border: 1px solid rgba(255, 85, 0, 0.4); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; }
 
     .user-box { display: flex; align-items: center; gap: 12px; }
     .user-chip {
@@ -134,7 +134,7 @@
     .weapon-btn:hover { color: #fff; border-color: #555; }
     .weapon-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    /* Stats / Quick Cards */
+    /* Stats */
     .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
     .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
     .stat-card span { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
@@ -142,7 +142,7 @@
     .progress-bar { height: 6px; background: #2a2a33; border-radius: 4px; margin-top: 10px; overflow: hidden; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #facc15); border-radius: 4px; transition: 0.3s; }
 
-    /* Match Room */
+    /* Match Room & Boxes */
     .match-grid { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 20px; align-items: start; }
     .box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
     .box-header {
@@ -153,7 +153,7 @@
     .player-row {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 12px; border-radius: 10px; background: var(--bg); margin-bottom: 8px;
-      border: 1px solid transparent; transition: 0.15s;
+      border: 1px solid transparent; transition: 0.15s; gap: 10px;
     }
     .player-row.is-me { border-color: var(--accent); background: rgba(255, 85, 0, 0.09); }
     .p-left { display: flex; align-items: center; gap: 10px; }
@@ -211,12 +211,12 @@
   <aside class="sidebar">
     <div class="logo"><div class="logo-icon">⚡</div><span>FACEIT</span></div>
     <div class="nav-label">Матчмейкинг</div>
-    <button class="nav-btn active" onclick="showTab('play', this)">🎮 <span>Играть</span></button>
-    <button class="nav-btn" onclick="showTab('leaderboard', this)">🏆 <span>Топ мира</span></button>
+    <button class="nav-btn active" id="nav-play" onclick="showTab('play', this)">🎮 <span>Играть</span></button>
+    <button class="nav-btn" id="nav-leaderboard" onclick="showTab('leaderboard', this)">🏆 <span>Топ мира</span></button>
     <div class="nav-label">Аккаунт</div>
-    <button class="nav-btn" onclick="showTab('profile', this)">👤 <span>Профиль</span></button>
-    <button class="nav-btn" onclick="showTab('missions', this)">🎯 <span>Миссии</span></button>
-    <button class="nav-btn" onclick="showTab('rules', this)">⚙️ <span>Сервер</span></button>
+    <button class="nav-btn" id="nav-profile" onclick="showTab('profile', this)">👥 <span>Профиль и Пати</span></button>
+    <button class="nav-btn" id="nav-missions" onclick="showTab('missions', this)">🎯 <span>Миссии</span></button>
+    <button class="nav-btn" id="nav-rules" onclick="showTab('rules', this)">⚙️ <span>Сервер</span></button>
 
     <div class="server-pill">
       <div><span class="dot"></span><strong>LOCAL CS2</strong></div>
@@ -228,7 +228,8 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="topbar-title" id="page-title">CS2 Matchmaking</div>
-        <div class="online-badge">● 128 TICK • ANTI-CHEAT ON</div>
+        <div class="online-badge">● 128 TICK • +50 ELO WIN</div>
+        <div class="party-badge hidden" id="party-pill" onclick="showTab('profile', document.getElementById('nav-profile'))">👥 ПАТИ: 1/5</div>
       </div>
       <div class="user-box" id="user-box">
         <button class="btn" onclick="loginSteam()">Войти через Steam</button>
@@ -243,30 +244,29 @@
             <div class="hero-top">
               <div>
                 <h1>COUNTER-STRIKE 2 • ARENA</h1>
-                <p>Выбери режим, забань ненужные карты на Veto и подключайся к локальному серверу.</p>
+                <p>Выбери режим, забань ненужные карты на Veto и подключайся к серверу. Победа: +50 ELO.</p>
               </div>
               <button class="btn play-big" id="play-btn" onclick="findMatch()">⚡ НАЙТИ МАТЧ</button>
             </div>
 
             <div class="modes-grid">
               <div class="mode-card active" id="mode-5v5" onclick="selectMode('5v5')">
-                <div class="mode-tag">RANKED • ±25 ELO</div>
+                <div class="mode-tag">RANKED • +50 ELO</div>
                 <h3>5v5 Competitive</h3>
-                <p>Классический 5 на 5 • 7 карт в Veto • До 13 побед</p>
+                <p>Классический 5 на 5 • Можно в пати (до 5 чел.)</p>
               </div>
               <div class="mode-card" id="mode-2v2" onclick="selectMode('2v2')">
-                <div class="mode-tag">WINGMAN • ±25 ELO</div>
+                <div class="mode-tag">WINGMAN • +50 ELO</div>
                 <h3>2v2 Напарники</h3>
-                <p>Быстрый 2 на 2 • 5 карт в Veto • До 9 побед</p>
+                <p>Быстрый 2 на 2 • Можно в пати с другом (2 чел.)</p>
               </div>
               <div class="mode-card" id="mode-1v1" onclick="selectMode('1v1')">
-                <div class="mode-tag">DUEL • ОРУЖИЕ</div>
+                <div class="mode-tag">SOLO DUEL • ОРУЖИЕ</div>
                 <h3>1v1 Aim Duel</h3>
-                <p>Дуэль 1 на 1 • Выбор оружия (AWP / AK / Deagle)</p>
+                <p>Только соло (без пати) • Выбор оружия</p>
               </div>
             </div>
 
-            <!-- Выбор оружия для 1v1 -->
             <div class="weapon-bar hidden" id="weapon-bar">
               <strong style="font-size:13px; color:var(--accent); margin-right:6px;">ОРУЖИЕ ДЛЯ 1v1:</strong>
               <button class="weapon-btn active" onclick="selectWeapon('awp', this)">🎯 AWP Only</button>
@@ -281,7 +281,7 @@
             <div class="stat-card"><span>Твой ELO</span><strong id="st-elo">—</strong><div class="progress-bar"><div class="progress-fill" id="st-prog" style="width:0%"></div></div></div>
             <div class="stat-card"><span>Уровень FACEIT</span><strong id="st-lvl">—</strong></div>
             <div class="stat-card"><span>Победы / Поражения</span><strong id="st-wl">0 / 0</strong></div>
-            <div class="stat-card"><span>Выбранный режим</span><strong id="st-mode">5v5</strong></div>
+            <div class="stat-card"><span>Состав лобби</span><strong id="st-party">1 игрок</strong></div>
           </div>
         </div>
 
@@ -328,29 +328,42 @@
         </div>
       </section>
 
-      <!-- TAB: PROFILE -->
+      <!-- TAB: PROFILE & FRIENDS/PARTY -->
       <section id="tab-profile" class="hidden">
         <div class="box" id="profile-box">Войдите через Steam, чтобы посмотреть профиль.</div>
+
+        <div class="box" style="margin-top:18px;">
+          <div class="box-header">
+            <span>👥 ДРУЗЬЯ И ПАТИ (100% В ОДНОЙ КОМАНДЕ)</span>
+            <span style="color:var(--accent);">ТОЛЬКО 2v2 И 5v5</span>
+          </div>
+          <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+            <input id="friend-id-input" placeholder="Вставь SteamID64 друга (например 76561198...)" style="flex:1; min-width:220px; padding:11px 14px; border-radius:8px; background:#0e0e10; border:1px solid #2c2c35; color:#fff; font-size:14px;">
+            <button class="btn" onclick="addFriend()">+ Добавить друга</button>
+          </div>
+          <div id="friends-list" style="color:var(--muted);">Войдите через Steam, чтобы добавлять друзей.</div>
+        </div>
       </section>
 
       <!-- TAB: MISSIONS -->
       <section id="tab-missions" class="hidden">
         <div class="box">
-          <div class="box-header"><span>🎯 ЕЖЕНЕДЕЛЬНЫЕ МИССИИ</span><span>НАГРАДА: ELO & ЗНАЧКИ</span></div>
-          <div class="player-row"><div><strong>Выиграй 3 матча в 5v5</strong><div style="font-size:12px; color:var(--muted);">Классический соревновательный режим</div></div><span class="map-tag tag-pick">+75 ELO</span></div>
-          <div class="player-row"><div><strong>Победи в дуэли 1v1 на AWP</strong><div style="font-size:12px; color:var(--muted);">Режим 1v1 Aim Duel • AWP Only</div></div><span class="map-tag tag-pick">SNIPER</span></div>
-          <div class="player-row"><div><strong>Дойди до 10 уровня (2000 ELO)</strong><div style="font-size:12px; color:var(--muted);">Элита FACEIT ARENA</div></div><span class="map-tag tag-ban">LVL 10</span></div>
+          <div class="box-header"><span>🎯 МИССИИ СЕЗОНА</span><span>НАГРАДА: БОНУСНЫЕ ELO</span></div>
+          <div id="missions-list" style="color:var(--muted);">Войдите через Steam, чтобы отслеживать миссии.</div>
         </div>
       </section>
 
       <!-- TAB: SERVER -->
       <section id="tab-rules" class="hidden">
         <div class="box">
-          <div class="box-header"><span>⚙️ ПОДКЛЮЧЕНИЕ К ЛОКАЛЬНОМУ СЕРВЕРУ</span><span>127.0.0.1:27015</span></div>
-          <p style="color:var(--muted); font-size:14px; line-height:1.6;">
-            • Убедись, что запущен <strong>START_ARENA.bat</strong> (открыты окна Node.js и CS2 Server).<br>
-            • После окончания матча ELO начисляется автоматически, а сервер кикает игроков через 6 секунд.<br>
-            • Для быстрого входа скопируй команду ниже и вставь в консоль CS2 (клавиша <code>~</code>).
+          <div class="box-header"><span>⚙️ ПОДКЛЮЧЕНИЕ И БИНДЫ АДМИНА</span><span>127.0.0.1:27015</span></div>
+          <p style="color:var(--muted); font-size:14px; line-height:1.7;">
+            • Запускай сервер через <strong>START_ARENA.bat</strong>.<br>
+            • За победу начисляется <strong>+50 ELO</strong>, за поражение <strong>-25 ELO</strong>. После конца матча игроков кикает через 5 секунд.<br>
+            • <strong>Админ-бинды в консоль CS2 (~):</strong><br>
+            <code>bind "v" "css_bhop"</code> — включить/выключить распрыжку<br>
+            <code>bind "b" "css_speed"</code> — скорость x1.4<br>
+            <code>bind "n" "css_awp"</code> — выдать себе AWP
           </p>
           <div class="connect-ip">connect 127.0.0.1:27015</div>
           <button class="btn" onclick="copyConnect()">📋 Скопировать команду</button>
@@ -404,7 +417,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 2600);
+      setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     function loginSteam() { window.location.href = `${BACKEND_URL}/auth/steam`; }
@@ -415,24 +428,23 @@
       ['play', 'leaderboard', 'profile', 'missions', 'rules'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
       });
-      const titles = { play: 'CS2 Matchmaking', leaderboard: 'Топ мира', profile: 'Профиль игрока', missions: 'Миссии', rules: 'Сервер' };
+      const titles = { play: 'CS2 Matchmaking', leaderboard: 'Топ мира', profile: 'Профиль и Пати', missions: 'Миссии', rules: 'Сервер' };
       document.getElementById('page-title').textContent = titles[tab];
       if (tab === 'leaderboard') loadLeaderboard();
-      if (tab === 'profile') renderProfile();
+      if (tab === 'profile') { renderProfile(); renderFriends(); }
+      if (tab === 'missions') renderMissions();
     }
 
     function selectMode(mode) {
       selectedMode = mode;
       ['5v5', '2v2', '1v1'].forEach(m => document.getElementById(`mode-${m}`).classList.toggle('active', m === mode));
       document.getElementById('weapon-bar').classList.toggle('hidden', mode !== '1v1');
-      document.getElementById('st-mode').textContent = mode === '1v1' ? `1v1 (${WEAPON_NAMES[selectedWeapon]})` : mode.toUpperCase();
     }
 
     function selectWeapon(weapon, btn) {
       selectedWeapon = weapon;
       document.querySelectorAll('.weapon-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      document.getElementById('st-mode').textContent = `1v1 (${WEAPON_NAMES[weapon]})`;
     }
 
     async function loadUser() {
@@ -448,8 +460,14 @@
         const res = await fetch(`${BACKEND_URL}/api/user/${steamId}`);
         if (!res.ok) return;
         currentUser = await res.json();
+
+        const partyCount = (currentUser.partyUsers || [currentUser]).length;
+        const partyPill = document.getElementById('party-pill');
+        partyPill.classList.remove('hidden');
+        partyPill.textContent = `👥 ПАТИ: ${partyCount}/5`;
+
         document.getElementById('user-box').innerHTML = `
-          <div class="user-chip" onclick="showTab('profile')">
+          <div class="user-chip" onclick="showTab('profile', document.getElementById('nav-profile'))">
             <img src="${currentUser.avatar}" alt="">
             <div>
               <div style="font-weight:800; font-size:14px;">${currentUser.username}</div>
@@ -459,30 +477,129 @@
           </div>
           <button class="btn btn-ghost" onclick="localStorage.removeItem('steamId'); location.reload();">Выйти</button>
         `;
+
         document.getElementById('st-elo').textContent = `${currentUser.elo} ELO`;
         document.getElementById('st-lvl').textContent = `LVL ${currentUser.level}`;
         document.getElementById('st-wl').textContent = `${currentUser.wins || 0}W / ${currentUser.losses || 0}L`;
+        document.getElementById('st-party').textContent = partyCount > 1 ? `Пати (${partyCount} чел.)` : '1 игрок (Соло)';
         document.getElementById('st-prog').style.width = `${Math.min(100, (currentUser.elo / 2000) * 100)}%`;
+
+        renderProfile();
+        renderFriends();
+        renderMissions();
       } catch (e) {}
     }
 
     function renderProfile() {
       if (!currentUser) return;
+      const partyList = (currentUser.partyUsers || [currentUser]).map(p => `${p.username} (LVL ${p.level})`).join(', ');
       document.getElementById('profile-box').innerHTML = `
         <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
           <img src="${currentUser.avatar}" style="width:84px; height:84px; border-radius:14px; border:2px solid var(--accent);">
           <div>
             <h2 style="font-size:26px;">${currentUser.username}</h2>
-            <p style="color:var(--muted); margin-top:4px;">SteamID: ${currentUser.steamId}</p>
-            <div style="display:flex; align-items:center; gap:12px; margin-top:10px;">
+            <p style="color:var(--muted); margin-top:4px;">Твой SteamID64 (скинь другу): <strong style="color:#fff; user-select:all;">${currentUser.steamId}</strong></p>
+            <div style="display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap;">
               <div class="lvl-badge lvl-${currentUser.level}">${currentUser.level}</div>
               <strong style="font-size:18px;">${currentUser.elo} ELO</strong>
               <span style="color:var(--green); font-weight:700;">${currentUser.wins || 0} побед</span>
               <span style="color:var(--red); font-weight:700;">${currentUser.losses || 0} поражений</span>
             </div>
+            <div style="margin-top:8px; font-size:13px; color:var(--accent);">Сейчас в пати: ${partyList}</div>
           </div>
         </div>
       `;
+    }
+
+    async function addFriend() {
+      if (!currentUser) return loginSteam();
+      const fid = document.getElementById('friend-id-input').value.trim();
+      if (!fid) return toast('❌ Введи SteamID64 друга');
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/friends/add`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ steamId: currentUser.steamId, friendSteamId: fid })
+        });
+        const d = await res.json();
+        if (!res.ok) return toast('❌ ' + d.error);
+        document.getElementById('friend-id-input').value = '';
+        toast('✅ Друг добавлен!');
+        loadUser();
+      } catch (e) { toast('❌ Сервер не отвечает'); }
+    }
+
+    async function toggleParty(friendId) {
+      try {
+        await fetch(`${BACKEND_URL}/api/party/toggle`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ leaderId: currentUser.steamId, friendId })
+        });
+        toast('⚡ Состав пати обновлён!');
+        loadUser();
+      } catch (e) {}
+    }
+
+    function renderFriends() {
+      if (!currentUser) return;
+      const partyIds = (currentUser.partyUsers || []).map(p => p.steamId);
+      const friends = currentUser.friendUsers || [];
+      document.getElementById('friends-list').innerHTML = friends.length ? friends.map(f => {
+        const inParty = partyIds.includes(f.steamId);
+        return `
+          <div class="player-row ${inParty ? 'is-me' : ''}">
+            <div class="p-left">
+              <img src="${f.avatar}" alt="">
+              <div>
+                <strong>${f.username}</strong>
+                <div style="font-size:12px; color:var(--muted);">${f.elo} ELO • ${inParty ? 'В твоём пати' : 'Не в пати'}</div>
+              </div>
+              <div class="lvl-badge lvl-${f.level}">${f.level}</div>
+            </div>
+            <button class="btn ${inParty ? 'btn-danger' : ''}" onclick="toggleParty('${f.steamId}')">
+              ${inParty ? '✕ Убрать из пати' : '+ Пригласить в пати'}
+            </button>
+          </div>
+        `;
+      }).join('') : '<div>Пока нет друзей. Попроси друга зайти на сайт и скинуть его SteamID64 из вкладки «Профиль».</div>';
+    }
+
+    async function claimMission(missionId) {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/missions/claim`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ steamId: currentUser.steamId, missionId })
+        });
+        const d = await res.json();
+        if (!res.ok) return toast('❌ ' + d.error);
+        toast(`🎉 Награда получена: +${d.reward} ELO!`);
+        loadUser();
+      } catch (e) {}
+    }
+
+    function renderMissions() {
+      if (!currentUser) return;
+      const m = currentUser.missions || { wins5v5: 0, wins1v1Awp: 0, claimed: [] };
+      const list = [
+        { id: 'm_5v5', title: `Выиграй 3 матча в 5v5 (${Math.min(3, m.wins5v5 || 0)}/3)`, desc: 'Соревновательный режим 5 на 5', done: (m.wins5v5 || 0) >= 3, reward: '+75 ELO' },
+        { id: 'm_awp', title: `Победи в дуэли 1v1 на AWP (${Math.min(1, m.wins1v1Awp || 0)}/1)`, desc: 'Режим 1v1 Aim Duel • AWP Only', done: (m.wins1v1Awp || 0) >= 1, reward: '+50 ELO' },
+        { id: 'm_lvl10', title: `Дойди до 10 уровня FACEIT (LVL ${currentUser.level}/10)`, desc: 'Набери 2000 ELO', done: currentUser.level >= 10, reward: '+150 ELO' }
+      ];
+      document.getElementById('missions-list').innerHTML = list.map(x => {
+        const claimed = (m.claimed || []).includes(x.id);
+        return `
+          <div class="player-row">
+            <div>
+              <strong style="color:#fff;">${x.title}</strong>
+              <div style="font-size:12px; color:var(--muted);">${x.desc}</div>
+            </div>
+            ${claimed
+              ? '<span class="map-tag tag-pick">ПОЛУЧЕНО</span>'
+              : x.done
+                ? `<button class="btn" onclick="claimMission('${x.id}')">ЗАБРАТЬ ${x.reward}</button>`
+                : `<span style="color:var(--muted); font-size:13px; font-weight:700;">${x.reward}</span>`}
+          </div>
+        `;
+      }).join('');
     }
 
     async function findMatch() {
@@ -497,7 +614,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ mode: selectedMode, steamId: currentUser.steamId, weapon: selectedMode === '1v1' ? selectedWeapon : 'any' })
         });
-        matchData = await res.json();
+        const data = await res.json();
+        if (!res.ok) {
+          toast('❌ ' + (data.error || 'Ошибка поиска'));
+          return;
+        }
+        matchData = data;
         const extra = selectedMode === '1v1' ? ` • ${WEAPON_NAMES[selectedWeapon]}` : '';
         document.getElementById('accept-sub').textContent = `Режим ${selectedMode.toUpperCase()}${extra} • Примите матч для бана карт`;
         document.getElementById('accept-modal').classList.remove('hidden');
