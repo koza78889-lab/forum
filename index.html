@@ -148,7 +148,7 @@
     .box-header {
       display: flex; justify-content: space-between; align-items: center;
       padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
-      font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px;
+      font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; flex-wrap: wrap; gap: 8px;
     }
     .player-row {
       display: flex; align-items: center; justify-content: space-between;
@@ -160,6 +160,58 @@
     .p-left { display: flex; align-items: center; gap: 10px; }
     .p-left img { width: 34px; height: 34px; border-radius: 8px; background: #1e1e26; object-fit: cover; }
     .p-right { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+
+    /* Visual Skinchanger Gallery */
+    .skin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .skin-tab {
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 800;
+      cursor: pointer; transition: 0.15s;
+    }
+    .skin-tab:hover { color: #fff; border-color: #555; }
+    .skin-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 16px rgba(255, 85, 0, 0.3); }
+
+    .skin-toolbar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+    .skin-search {
+      flex: 1; min-width: 220px; padding: 11px 14px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border); color: #fff; font-size: 14px;
+    }
+    .skin-search:focus { outline: none; border-color: var(--accent); }
+
+    .skin-gallery {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px;
+    }
+    .skin-tile {
+      position: relative; background: linear-gradient(160deg, #1b1b22 0%, #101014 100%);
+      border: 2px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer;
+      transition: 0.18s; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .skin-tile:hover { transform: translateY(-3px); border-color: #525263; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+    .skin-tile.equipped {
+      border-color: var(--green); background: linear-gradient(160deg, rgba(34, 197, 94, 0.14) 0%, #101014 100%);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.25);
+    }
+    .skin-preview {
+      height: 116px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 10px; position: relative; overflow: hidden;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.06), rgba(0,0,0,0.45));
+    }
+    .skin-preview img {
+      max-width: 92%; max-height: 92%; object-fit: contain;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.65)); transition: 0.2s;
+    }
+    .skin-tile:hover .skin-preview img { transform: scale(1.07) rotate(-2deg); }
+    .skin-fallback {
+      font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px;
+      color: rgba(255,255,255,0.85); text-align: center; padding: 8px;
+    }
+    .skin-rarity-bar { height: 4px; width: 100%; border-radius: 4px; margin-bottom: 8px; }
+    .skin-weapon-label { font-size: 10px; color: var(--muted); font-weight: 800; text-transform: uppercase; }
+    .skin-name { font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px; line-height: 1.25; }
+    .equipped-pill {
+      position: absolute; top: 8px; right: 8px; background: var(--green); color: #000;
+      font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 5px; z-index: 2;
+    }
 
     /* Veto Maps */
     .veto-status {
@@ -213,6 +265,7 @@
     <div class="logo"><div class="logo-icon">⚡</div><span>FACEIT</span></div>
     <div class="nav-label">Матчмейкинг</div>
     <button class="nav-btn active" id="nav-play" onclick="showTab('play', this)">🎮 <span>Играть</span></button>
+    <button class="nav-btn" id="nav-skins" onclick="showTab('skins', this)">🎨 <span>Выбрать скин</span></button>
     <button class="nav-btn" id="nav-leaderboard" onclick="showTab('leaderboard', this)">🏆 <span>Топ мира</span></button>
     <div class="nav-label">Аккаунт</div>
     <button class="nav-btn" id="nav-profile" onclick="showTab('profile', this)">👥 <span>Профиль и Матчи</span></button>
@@ -318,6 +371,35 @@
               <div id="team-t"></div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- TAB: VISUAL SKINCHANGER -->
+      <section id="tab-skins" class="hidden">
+        <div class="box">
+          <div class="box-header">
+            <span>🎨 ВЫБРАТЬ СКИН • ПРЕВЬЮ НОЖЕЙ И ОРУЖИЯ (БЕЗ АГЕНТОВ)</span>
+            <span id="skin-api-status" style="font-size:11px; color:var(--green);">● ЗАГРУЗКА ПРЕВЬЮ...</span>
+          </div>
+
+          <div class="skin-tabs" id="skin-cat-tabs">
+            <button class="skin-tab active" onclick="selectSkinCategory('knives', this)">🔪 Ножи</button>
+            <button class="skin-tab" onclick="selectSkinCategory('weapon_ak47', this)">AK-47</button>
+            <button class="skin-tab" onclick="selectSkinCategory('weapon_awp', this)">AWP</button>
+            <button class="skin-tab" onclick="selectSkinCategory('weapon_m4a1_silencer', this)">M4A1-S</button>
+            <button class="skin-tab" onclick="selectSkinCategory('weapon_m4a1', this)">M4A4</button>
+            <button class="skin-tab" onclick="selectSkinCategory('weapon_deagle', this)">Deagle</button>
+            <button class="skin-tab" onclick="selectSkinCategory('weapon_usp_silencer', this)">USP-S</button>
+            <button class="skin-tab" onclick="selectSkinCategory('weapon_glock', this)">Glock-18</button>
+          </div>
+
+          <div class="skin-toolbar">
+            <input id="skin-search" class="skin-search" placeholder="🔍 Поиск скина (например: Karambit, Fade, Dragon Lore, Asiimov, Ruby)..." oninput="renderSkinGallery()">
+            <button class="btn" onclick="saveSkinsToServer(true)">💾 Сохранить на сервер</button>
+            <button class="btn btn-ghost" onclick="resetCurrentCategory()">↺ Сбросить</button>
+          </div>
+
+          <div class="skin-gallery" id="skin-gallery"></div>
         </div>
       </section>
 
@@ -434,6 +516,94 @@
     };
     const WEAPON_NAMES = { awp: 'AWP Only', ak47: 'AK-47 Only', deagle: 'Deagle Only', usp: 'USP-S Pistols', any: 'Любое (Закуп)' };
 
+    // Соответствие классов ножей CS2 -> ItemDefinitionIndex
+    const KNIFE_DEF_MAP = {
+      weapon_knife_karambit: 507,
+      weapon_knife_butterfly: 515,
+      weapon_knife_m9_bayonet: 508,
+      weapon_bayonet: 500,
+      weapon_knife_widowmaker: 523,
+      weapon_knife_skeleton: 525,
+      weapon_knife_stiletto: 522,
+      weapon_knife_flip: 505,
+      weapon_knife_gut: 506,
+      weapon_knife_tactical: 509,
+      weapon_knife_falchion: 512,
+      weapon_knife_survival_bowie: 514,
+      weapon_knife_push: 516,
+      weapon_knife_ursus: 519
+    };
+
+    // Базовый каталог топовых скинов (подгружает реальные PNG из CS2 API поверх)
+    const BASE_SKINS = {
+      knives: [
+        { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 38, weaponName: '★ Karambit', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 415, weaponName: '★ Karambit', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
+        { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 416, weaponName: '★ Karambit', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
+        { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 568, weaponName: '★ Karambit', name: 'Gamma Emerald', color: '#eb4b4b', bg: 'linear-gradient(135deg,#047857,#34d399)', image: '' },
+        { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 558, weaponName: '★ Karambit', name: 'Lore', color: '#eb4b4b', bg: 'linear-gradient(135deg,#a16207,#facc15)', image: '' },
+        { weapon: 'weapon_knife_butterfly', defIndex: 515, paint: 38, weaponName: '★ Butterfly Knife', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_butterfly', defIndex: 515, paint: 415, weaponName: '★ Butterfly Knife', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
+        { weapon: 'weapon_knife_butterfly', defIndex: 515, paint: 568, weaponName: '★ Butterfly Knife', name: 'Gamma Emerald', color: '#eb4b4b', bg: 'linear-gradient(135deg,#047857,#34d399)', image: '' },
+        { weapon: 'weapon_knife_m9_bayonet', defIndex: 508, paint: 416, weaponName: '★ M9 Bayonet', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
+        { weapon: 'weapon_knife_m9_bayonet', defIndex: 508, paint: 558, weaponName: '★ M9 Bayonet', name: 'Lore', color: '#eb4b4b', bg: 'linear-gradient(135deg,#a16207,#facc15)', image: '' },
+        { weapon: 'weapon_knife_m9_bayonet', defIndex: 508, paint: 12, weaponName: '★ M9 Bayonet', name: 'Crimson Web', color: '#eb4b4b', bg: 'linear-gradient(135deg,#7f1d1d,#dc2626)', image: '' },
+        { weapon: 'weapon_knife_skeleton', defIndex: 525, paint: 38, weaponName: '★ Skeleton Knife', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_widowmaker', defIndex: 523, paint: 409, weaponName: '★ Talon Knife', name: 'Tiger Tooth', color: '#eb4b4b', bg: 'linear-gradient(135deg,#b45309,#fbbf24)', image: '' },
+        { weapon: 'weapon_knife_stiletto', defIndex: 522, paint: 415, weaponName: '★ Stiletto Knife', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' }
+      ],
+      weapon_ak47: [
+        { weapon: 'weapon_ak47', paint: 180, weaponName: 'AK-47', name: 'Fire Serpent', color: '#eb4b4b', bg: 'linear-gradient(135deg,#166534,#ca8a04)', image: '' },
+        { weapon: 'weapon_ak47', paint: 724, weaponName: 'AK-47', name: 'Wild Lotus', color: '#eb4b4b', bg: 'linear-gradient(135deg,#15803d,#f97316)', image: '' },
+        { weapon: 'weapon_ak47', paint: 801, weaponName: 'AK-47', name: 'Asiimov', color: '#eb4b4b', bg: 'linear-gradient(135deg,#f97316,#1f2937)', image: '' },
+        { weapon: 'weapon_ak47', paint: 302, weaponName: 'AK-47', name: 'Vulcan', color: '#eb4b4b', bg: 'linear-gradient(135deg,#0284c7,#111827)', image: '' },
+        { weapon: 'weapon_ak47', paint: 639, weaponName: 'AK-47', name: 'Bloodsport', color: '#eb4b4b', bg: 'linear-gradient(135deg,#dc2626,#111827)', image: '' },
+        { weapon: 'weapon_ak47', paint: 282, weaponName: 'AK-47', name: 'Redline', color: '#d32ce6', bg: 'linear-gradient(135deg,#18181b,#dc2626)', image: '' }
+      ],
+      weapon_awp: [
+        { weapon: 'weapon_awp', paint: 344, weaponName: 'AWP', name: 'Dragon Lore', color: '#eb4b4b', bg: 'linear-gradient(135deg,#b45309,#facc15)', image: '' },
+        { weapon: 'weapon_awp', paint: 756, weaponName: 'AWP', name: 'Gungnir', color: '#eb4b4b', bg: 'linear-gradient(135deg,#0369a1,#bae6fd)', image: '' },
+        { weapon: 'weapon_awp', paint: 279, weaponName: 'AWP', name: 'Asiimov', color: '#eb4b4b', bg: 'linear-gradient(135deg,#f97316,#1f2937)', image: '' },
+        { weapon: 'weapon_awp', paint: 475, weaponName: 'AWP', name: 'Hyper Beast', color: '#eb4b4b', bg: 'linear-gradient(135deg,#7c3aed,#10b981)', image: '' },
+        { weapon: 'weapon_awp', paint: 887, weaponName: 'AWP', name: 'Containment Breach', color: '#eb4b4b', bg: 'linear-gradient(135deg,#15803d,#84cc16)', image: '' },
+        { weapon: 'weapon_awp', paint: 259, weaponName: 'AWP', name: 'Redline', color: '#d32ce6', bg: 'linear-gradient(135deg,#18181b,#dc2626)', image: '' }
+      ],
+      weapon_m4a1_silencer: [
+        { weapon: 'weapon_m4a1_silencer', paint: 984, weaponName: 'M4A1-S', name: 'Printstream', color: '#eb4b4b', bg: 'linear-gradient(135deg,#e5e7eb,#374151)', image: '' },
+        { weapon: 'weapon_m4a1_silencer', paint: 946, weaponName: 'M4A1-S', name: 'Blue Phosphor', color: '#d32ce6', bg: 'linear-gradient(135deg,#1d4ed8,#60a5fa)', image: '' },
+        { weapon: 'weapon_m4a1_silencer', paint: 430, weaponName: 'M4A1-S', name: 'Hyper Beast', color: '#eb4b4b', bg: 'linear-gradient(135deg,#7c3aed,#06b6d4)', image: '' },
+        { weapon: 'weapon_m4a1_silencer', paint: 548, weaponName: 'M4A1-S', name: "Chantico's Fire", color: '#eb4b4b', bg: 'linear-gradient(135deg,#dc2626,#facc15)', image: '' }
+      ],
+      weapon_m4a1: [
+        { weapon: 'weapon_m4a1', paint: 309, weaponName: 'M4A4', name: 'Howl', color: '#e4ae39', bg: 'linear-gradient(135deg,#b91c1c,#f97316)', image: '' },
+        { weapon: 'weapon_m4a1', paint: 255, weaponName: 'M4A4', name: 'Asiimov', color: '#eb4b4b', bg: 'linear-gradient(135deg,#f97316,#1f2937)', image: '' },
+        { weapon: 'weapon_m4a1', paint: 695, weaponName: 'M4A4', name: 'Neo-Noir', color: '#eb4b4b', bg: 'linear-gradient(135deg,#db2777,#3b82f6)', image: '' },
+        { weapon: 'weapon_m4a1', paint: 844, weaponName: 'M4A4', name: 'The Emperor', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1e3a8a,#facc15)', image: '' }
+      ],
+      weapon_deagle: [
+        { weapon: 'weapon_deagle', paint: 37, weaponName: 'Desert Eagle', name: 'Blaze', color: '#8847ff', bg: 'linear-gradient(135deg,#ea580c,#facc15)', image: '' },
+        { weapon: 'weapon_deagle', paint: 962, weaponName: 'Desert Eagle', name: 'Printstream', color: '#eb4b4b', bg: 'linear-gradient(135deg,#f3f4f6,#374151)', image: '' },
+        { weapon: 'weapon_deagle', paint: 711, weaponName: 'Desert Eagle', name: 'Code Red', color: '#eb4b4b', bg: 'linear-gradient(135deg,#dc2626,#18181b)', image: '' },
+        { weapon: 'weapon_deagle', paint: 527, weaponName: 'Desert Eagle', name: 'Kumicho Dragon', color: '#d32ce6', bg: 'linear-gradient(135deg,#6d28d9,#9ca3af)', image: '' }
+      ],
+      weapon_usp_silencer: [
+        { weapon: 'weapon_usp_silencer', paint: 504, weaponName: 'USP-S', name: 'Kill Confirmed', color: '#eb4b4b', bg: 'linear-gradient(135deg,#b91c1c,#facc15)', image: '' },
+        { weapon: 'weapon_usp_silencer', paint: 1142, weaponName: 'USP-S', name: 'Printstream', color: '#eb4b4b', bg: 'linear-gradient(135deg,#e5e7eb,#374151)', image: '' },
+        { weapon: 'weapon_usp_silencer', paint: 653, weaponName: 'USP-S', name: 'Neo-Noir', color: '#eb4b4b', bg: 'linear-gradient(135deg,#db2777,#3b82f6)', image: '' },
+        { weapon: 'weapon_usp_silencer', paint: 313, weaponName: 'USP-S', name: 'Orion', color: '#d32ce6', bg: 'linear-gradient(135deg,#f97316,#111827)', image: '' }
+      ],
+      weapon_glock: [
+        { weapon: 'weapon_glock', paint: 38, weaponName: 'Glock-18', name: 'Fade', color: '#8847ff', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_glock', paint: 353, weaponName: 'Glock-18', name: 'Water Elemental', color: '#d32ce6', bg: 'linear-gradient(135deg,#0284c7,#ef4444)', image: '' },
+        { weapon: 'weapon_glock', paint: 957, weaponName: 'Glock-18', name: 'Bullet Queen', color: '#eb4b4b', bg: 'linear-gradient(135deg,#facc15,#111827)', image: '' }
+      ]
+    };
+
+    let skinCatalog = JSON.parse(JSON.stringify(BASE_SKINS));
+    let activeSkinCat = 'knives';
+    let renderedSkinsList = [];
+    let equippedState = { knifeClass: '', knifeDefIndex: 0, knifePaint: 0, weapons: {} };
+
     let currentUser = null;
     let selectedMode = '5v5';
     let selectedWeapon = 'awp';
@@ -441,6 +611,163 @@
     let vetoMaps = [];
     let isPlayerTurn = true;
     let playerCache = {};
+
+    // Подгружаем настоящие картинки-превью скинов и ножей из открытой базы CS2
+    async function loadRealSkinPreviews() {
+      const statusEl = document.getElementById('skin-api-status');
+      try {
+        const res = await fetch('https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json');
+        if (!res.ok) throw new Error('API недоступно');
+        const allSkins = await res.json();
+
+        const imgMap = new Map();
+        const extraByCat = { knives: [], weapon_ak47: [], weapon_awp: [], weapon_m4a1_silencer: [], weapon_m4a1: [], weapon_deagle: [], weapon_usp_silencer: [], weapon_glock: [] };
+
+        for (const s of allSkins) {
+          if (!s.weapon || !s.weapon.id || !s.paint_index || !s.image) continue;
+          const wid = s.weapon.id;
+          const pid = Number(s.paint_index);
+          if (!pid) continue;
+          const key = `${wid}_${pid}`;
+          if (!imgMap.has(key)) imgMap.set(key, s.image);
+
+          const isKnife = Boolean(KNIFE_DEF_MAP[wid]);
+          const cat = isKnife ? 'knives' : (extraByCat[wid] ? wid : null);
+          if (!cat) continue;
+
+          const shortName = s.name.includes('|') ? s.name.split('|')[1].trim() : s.name;
+          extraByCat[cat].push({
+            weapon: wid,
+            defIndex: isKnife ? KNIFE_DEF_MAP[wid] : 0,
+            paint: pid,
+            weaponName: s.weapon.name,
+            name: shortName,
+            color: (s.rarity && s.rarity.color) ? s.rarity.color : '#8847ff',
+            bg: 'linear-gradient(135deg,#1e1e26,#101014)',
+            image: s.image
+          });
+        }
+
+        // Привязываем реальные картинки к базовым скинам + добавляем остальные из базы
+        for (const cat of Object.keys(skinCatalog)) {
+          const seen = new Set();
+          skinCatalog[cat] = skinCatalog[cat].map(item => {
+            const k = `${item.weapon}_${item.paint}`;
+            seen.add(k);
+            return { ...item, image: imgMap.get(k) || item.image };
+          });
+          for (const ex of extraByCat[cat]) {
+            const k = `${ex.weapon}_${ex.paint}`;
+            if (!seen.has(k) && skinCatalog[cat].length < 80) {
+              seen.add(k);
+              skinCatalog[cat].push(ex);
+            }
+          }
+        }
+
+        statusEl.textContent = '● ПРЕВЬЮ СКИНОВ ЗАГРУЖЕНЫ';
+        renderSkinGallery();
+      } catch (e) {
+        statusEl.textContent = '● БАЗОВЫЙ КАТАЛОГ СКИНОВ';
+        renderSkinGallery();
+      }
+    }
+
+    function selectSkinCategory(cat, btn) {
+      activeSkinCat = cat;
+      document.querySelectorAll('.skin-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderSkinGallery();
+    }
+
+    function renderSkinGallery() {
+      const q = (document.getElementById('skin-search')?.value || '').trim().toLowerCase();
+      const list = (skinCatalog[activeSkinCat] || []).filter(item => {
+        if (!q) return true;
+        return `${item.weaponName} ${item.name}`.toLowerCase().includes(q);
+      });
+      renderedSkinsList = list;
+
+      const el = document.getElementById('skin-gallery');
+      if (!list.length) {
+        el.innerHTML = '<div style="color:var(--muted); grid-column:1/-1;">Ничего не найдено по запросу.</div>';
+        return;
+      }
+
+      el.innerHTML = list.map((item, idx) => {
+        const isKnife = activeSkinCat === 'knives';
+        const isEquipped = isKnife
+          ? (equippedState.knifeClass === item.weapon && Number(equippedState.knifePaint) === Number(item.paint))
+          : (Number(equippedState.weapons[item.weapon] || 0) === Number(item.paint));
+
+        return `
+          <div class="skin-tile ${isEquipped ? 'equipped' : ''}" onclick="equipSkinByIndex(${idx})">
+            ${isEquipped ? '<div class="equipped-pill">✓ ВЫБРАНО</div>' : ''}
+            <div class="skin-preview" style="${item.image ? '' : `background:${item.bg}`}">
+              ${item.image
+                ? `<img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'">`
+                : `<div class="skin-fallback">${item.weaponName}<br>${item.name}</div>`}
+            </div>
+            <div class="skin-rarity-bar" style="background:${item.color || '#eb4b4b'}"></div>
+            <div class="skin-weapon-label">${item.weaponName}</div>
+            <div class="skin-name">${item.name}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function equipSkinByIndex(idx) {
+      if (!currentUser) return loginSteam();
+      const item = renderedSkinsList[idx];
+      if (!item) return;
+
+      if (activeSkinCat === 'knives') {
+        equippedState.knifeClass = item.weapon;
+        equippedState.knifeDefIndex = item.defIndex;
+        equippedState.knifePaint = item.paint;
+      } else {
+        equippedState.weapons[item.weapon] = item.paint;
+      }
+      renderSkinGallery();
+      saveSkinsToServer(false, `${item.weaponName} | ${item.name}`);
+    }
+
+    function resetCurrentCategory() {
+      if (!currentUser) return loginSteam();
+      if (activeSkinCat === 'knives') {
+        equippedState.knifeClass = '';
+        equippedState.knifeDefIndex = 0;
+        equippedState.knifePaint = 0;
+      } else {
+        equippedState.weapons[activeSkinCat] = 0;
+      }
+      renderSkinGallery();
+      saveSkinsToServer(false, 'Стандартный скин');
+    }
+
+    async function saveSkinsToServer(manual = false, label = '') {
+      if (!currentUser) return loginSteam();
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/skins/save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            steamId: currentUser.steamId,
+            knifeClass: equippedState.knifeClass,
+            knifeDefIndex: equippedState.knifeDefIndex,
+            knifePaint: equippedState.knifePaint,
+            weapons: equippedState.weapons
+          })
+        });
+        if (res.ok) {
+          toast(manual ? '💾 Все скины сохранены на сервер!' : `🎨 Выбрано: ${label}`);
+        } else {
+          toast('❌ Ошибка сохранения скинов');
+        }
+      } catch (e) {
+        toast('❌ Запусти START_ARENA.bat (бэкенд не отвечает)');
+      }
+    }
 
     function cachePlayer(p) {
       if (!p) return '';
@@ -495,7 +822,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3000);
+      setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function loginSteam() { window.location.href = `${BACKEND_URL}/auth/steam`; }
@@ -503,11 +830,12 @@
     function showTab(tab, btn) {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      ['play', 'leaderboard', 'profile', 'missions', 'rules'].forEach(t => {
+      ['play', 'skins', 'leaderboard', 'profile', 'missions', 'rules'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
       });
-      const titles = { play: 'CS2 Matchmaking', leaderboard: 'Топ мира', profile: 'Профиль и Матчи', missions: 'Миссии', rules: 'Сервер и Админ' };
+      const titles = { play: 'CS2 Matchmaking', skins: 'Выбрать скин • Превью', leaderboard: 'Топ мира', profile: 'Профиль и Матчи', missions: 'Миссии', rules: 'Сервер и Админ' };
       document.getElementById('page-title').textContent = titles[tab];
+      if (tab === 'skins') renderSkinGallery();
       if (tab === 'leaderboard') loadLeaderboard();
       if (tab === 'profile') { renderProfile(); renderHistory(); renderFriends(); }
       if (tab === 'missions') renderMissions();
@@ -540,6 +868,15 @@
         currentUser = await res.json();
         cachePlayer(currentUser);
 
+        if (currentUser.equippedSkins) {
+          equippedState = {
+            knifeClass: currentUser.equippedSkins.knifeClass || '',
+            knifeDefIndex: currentUser.equippedSkins.knifeDefIndex || 0,
+            knifePaint: currentUser.equippedSkins.knifePaint || 0,
+            weapons: currentUser.equippedSkins.weapons || {}
+          };
+        }
+
         const partyCount = (currentUser.partyUsers || [currentUser]).length;
         const partyPill = document.getElementById('party-pill');
         partyPill.classList.remove('hidden');
@@ -567,6 +904,7 @@
         renderHistory();
         renderFriends();
         renderMissions();
+        renderSkinGallery();
       } catch (e) {}
     }
 
@@ -921,6 +1259,7 @@
     }
 
     loadUser();
+    loadRealSkinPreviews();
   </script>
 </body>
 </html>
