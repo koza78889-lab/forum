@@ -155,9 +155,10 @@
       padding: 10px 12px; border-radius: 10px; background: var(--bg); margin-bottom: 8px;
       border: 1px solid transparent; transition: 0.15s; gap: 10px;
     }
+    .player-row:hover { border-color: #3a3a46; }
     .player-row.is-me { border-color: var(--accent); background: rgba(255, 85, 0, 0.09); }
     .p-left { display: flex; align-items: center; gap: 10px; }
-    .p-left img { width: 34px; height: 34px; border-radius: 8px; }
+    .p-left img { width: 34px; height: 34px; border-radius: 8px; background: #1e1e26; }
     .p-right { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
 
     /* Veto Maps */
@@ -214,9 +215,9 @@
     <button class="nav-btn active" id="nav-play" onclick="showTab('play', this)">🎮 <span>Играть</span></button>
     <button class="nav-btn" id="nav-leaderboard" onclick="showTab('leaderboard', this)">🏆 <span>Топ мира</span></button>
     <div class="nav-label">Аккаунт</div>
-    <button class="nav-btn" id="nav-profile" onclick="showTab('profile', this)">👥 <span>Профиль и Пати</span></button>
+    <button class="nav-btn" id="nav-profile" onclick="showTab('profile', this)">👥 <span>Профиль и Матчи</span></button>
     <button class="nav-btn" id="nav-missions" onclick="showTab('missions', this)">🎯 <span>Миссии</span></button>
-    <button class="nav-btn" id="nav-rules" onclick="showTab('rules', this)">⚙️ <span>Сервер</span></button>
+    <button class="nav-btn" id="nav-rules" onclick="showTab('rules', this)">⚙️ <span>Сервер и Админ</span></button>
 
     <div class="server-pill">
       <div><span class="dot"></span><strong>LOCAL CS2</strong></div>
@@ -323,14 +324,19 @@
       <!-- TAB: LEADERBOARD -->
       <section id="tab-leaderboard" class="hidden">
         <div class="box">
-          <div class="box-header"><span>🏆 ТОП МИРА • РЕЙТИНГ ELO</span><span>СЕЗОН 1</span></div>
+          <div class="box-header"><span>🏆 ТОП МИРА • РЕЙТИНГ ELO (НАЖМИ НА ИГРОКА ДЛЯ ПРОФИЛЯ)</span><span>СЕЗОН 1</span></div>
           <div id="leaderboard-list">Загрузка рейтинга...</div>
         </div>
       </section>
 
-      <!-- TAB: PROFILE & FRIENDS/PARTY -->
+      <!-- TAB: PROFILE, HISTORY & FRIENDS/PARTY -->
       <section id="tab-profile" class="hidden">
         <div class="box" id="profile-box">Войдите через Steam, чтобы посмотреть профиль.</div>
+
+        <div class="box" style="margin-top:18px;">
+          <div class="box-header"><span>📊 ИСТОРИЯ МАТЧЕЙ (НАЖМИ НА МАТЧ ДЛЯ СТАТИСТИКИ TAB)</span><span>ПОСЛЕДНИЕ 15</span></div>
+          <div id="history-list" style="color:var(--muted);">Войдите через Steam, чтобы увидеть историю матчей.</div>
+        </div>
 
         <div class="box" style="margin-top:18px;">
           <div class="box-header">
@@ -356,14 +362,16 @@
       <!-- TAB: SERVER -->
       <section id="tab-rules" class="hidden">
         <div class="box">
-          <div class="box-header"><span>⚙️ ПОДКЛЮЧЕНИЕ И БИНДЫ АДМИНА</span><span>127.0.0.1:27015</span></div>
-          <p style="color:var(--muted); font-size:14px; line-height:1.7;">
-            • Запускай сервер через <strong>START_ARENA.bat</strong>.<br>
-            • За победу начисляется <strong>+50 ELO</strong>, за поражение <strong>-25 ELO</strong>. После конца матча игроков кикает через 5 секунд.<br>
-            • <strong>Админ-бинды в консоль CS2 (~):</strong><br>
-            <code>bind "v" "css_bhop"</code> — включить/выключить распрыжку<br>
-            <code>bind "b" "css_speed"</code> — скорость x1.4<br>
-            <code>bind "n" "css_awp"</code> — выдать себе AWP
+          <div class="box-header"><span>⚙️ ПОДКЛЮЧЕНИЕ И СКРЫТЫЕ КОМАНДЫ В ЧАТЕ</span><span>127.0.0.1:27015</span></div>
+          <p style="color:var(--muted); font-size:14px; line-height:1.8;">
+            • Запускай сервер через <strong>START_ARENA.bat</strong>. Победа: <strong>+50 ELO</strong>, поражение: <strong>-25 ELO</strong>.<br>
+            • Все команды в чате через <code>!</code> скрыты от других игроков:<br>
+            <code>!kickbot</code> — кикнуть слабого бота из своей команды (боты всегда голосуют ЗА)<br>
+            <code>!wh</code> — админ ВХ (радар + дистанция и ХП врагов)<br>
+            <code>!bhop</code> — включить/выключить распрыжку<br>
+            <code>!speed</code> — скорость x1.4<br>
+            <code>!awp</code> — выдать себе AWP<br>
+            • Также можно забиндить в консоли CS2: <code>bind "v" "css_wh"</code>, <code>bind "b" "css_bhop"</code>
           </p>
           <div class="connect-ip">connect 127.0.0.1:27015</div>
           <button class="btn" onclick="copyConnect()">📋 Скопировать команду</button>
@@ -372,13 +380,33 @@
     </div>
   </div>
 
-  <!-- MODAL -->
+  <!-- MODAL: ACCEPT MATCH -->
   <div class="modal-bg hidden" id="accept-modal">
     <div class="modal">
       <div style="font-size:12px; color:var(--accent); font-weight:900; letter-spacing:2px; margin-bottom:6px;">FACEIT MATCHMAKING</div>
       <h2 style="font-size:28px; margin-bottom:8px;">МАТЧ НАЙДЕН!</h2>
       <p id="accept-sub" style="color:var(--muted); margin-bottom:26px;">Нажмите «Принять», чтобы перейти к бану карт</p>
       <button class="btn play-big" onclick="acceptMatch()">ПРИНЯТЬ МАТЧ</button>
+    </div>
+  </div>
+
+  <!-- MODAL: MATCH SCOREBOARD (TAB) -->
+  <div class="modal-bg hidden" id="scoreboard-modal" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal" style="width:94%; max-width:880px; padding:26px; text-align:left; max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 id="sb-title" style="font-size:22px;">MATCH SCOREBOARD</h2>
+        <button class="btn btn-ghost" onclick="document.getElementById('scoreboard-modal').classList.add('hidden')">✕</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Нажми на любого игрока или бота в таблице, чтобы открыть его полный профиль со скинами и медалями:</div>
+      <div id="sb-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: FULL PLAYER / BOT PROFILE -->
+  <div class="modal-bg hidden" id="player-modal" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal" style="width:92%; max-width:520px; padding:28px; text-align:left;">
+      <div id="pm-body"></div>
+      <button class="btn btn-ghost" style="width:100%; margin-top:18px;" onclick="document.getElementById('player-modal').classList.add('hidden')">Закрыть</button>
     </div>
   </div>
 
@@ -412,6 +440,49 @@
     let matchData = null;
     let vetoMaps = [];
     let isPlayerTurn = true;
+    let playerCache = {};
+
+    function cachePlayer(p) {
+      if (!p) return '';
+      const key = p.steamId && p.steamId !== '0' ? p.steamId : p.username;
+      playerCache[key] = p;
+      return key;
+    }
+
+    function openProfileByKey(key) {
+      const p = playerCache[key];
+      if (!p) return;
+      const kd = p.kd || (p.deaths ? (p.kills / p.deaths).toFixed(2) : '1.18');
+      const hs = p.hs || (p.kills ? Math.round(((p.headshots || 0) / p.kills) * 100) : 51);
+      const totalM = (p.wins || 0) + (p.losses || 0);
+      const wr = p.wr || (totalM ? Math.round(((p.wins || 0) / totalM) * 100) : 54);
+      const matchesCount = p.matches || totalM;
+      const skins = (p.skins || ['AK-47 | Redline', 'AWP | Asiimov', 'Karambit | Fade'])
+        .map(s => `<span class="mode-tag" style="margin:4px 6px 0 0;">🔫 ${s}</span>`).join('');
+
+      document.getElementById('pm-body').innerHTML = `
+        <div style="display:flex; align-items:center; gap:16px; margin-bottom:18px;">
+          <img src="${p.avatar}" style="width:76px; height:76px; border-radius:14px; border:2px solid var(--accent); background:#1e1e26;">
+          <div>
+            <h2 style="font-size:22px;">${p.username}</h2>
+            <div style="color:var(--accent); font-size:13px; font-weight:700; margin-top:3px;">${p.medal || '🏅 FACEIT Player'}</div>
+            <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+              <div class="lvl-badge lvl-${p.level}">${p.level}</div>
+              <strong style="font-size:17px;">${p.elo} ELO</strong>
+              <span style="color:var(--muted); font-size:12px;">• ${matchesCount} матчей</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px;">
+          <div class="stat-card" style="padding:12px;"><span>K/D Ratio</span><strong style="font-size:20px; color:var(--green);">${kd}</strong></div>
+          <div class="stat-card" style="padding:12px;"><span>Headshots</span><strong style="font-size:20px;">${hs}%</strong></div>
+          <div class="stat-card" style="padding:12px;"><span>Winrate</span><strong style="font-size:20px; color:var(--accent);">${wr}%</strong></div>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:800;">ИНВЕНТАРЬ И СКИНЫ:</div>
+        <div>${skins}</div>
+      `;
+      document.getElementById('player-modal').classList.remove('hidden');
+    }
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -428,10 +499,10 @@
       ['play', 'leaderboard', 'profile', 'missions', 'rules'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
       });
-      const titles = { play: 'CS2 Matchmaking', leaderboard: 'Топ мира', profile: 'Профиль и Пати', missions: 'Миссии', rules: 'Сервер' };
+      const titles = { play: 'CS2 Matchmaking', leaderboard: 'Топ мира', profile: 'Профиль и Матчи', missions: 'Миссии', rules: 'Сервер и Админ' };
       document.getElementById('page-title').textContent = titles[tab];
       if (tab === 'leaderboard') loadLeaderboard();
-      if (tab === 'profile') { renderProfile(); renderFriends(); }
+      if (tab === 'profile') { renderProfile(); renderHistory(); renderFriends(); }
       if (tab === 'missions') renderMissions();
     }
 
@@ -460,6 +531,7 @@
         const res = await fetch(`${BACKEND_URL}/api/user/${steamId}`);
         if (!res.ok) return;
         currentUser = await res.json();
+        cachePlayer(currentUser);
 
         const partyCount = (currentUser.partyUsers || [currentUser]).length;
         const partyPill = document.getElementById('party-pill');
@@ -485,6 +557,7 @@
         document.getElementById('st-prog').style.width = `${Math.min(100, (currentUser.elo / 2000) * 100)}%`;
 
         renderProfile();
+        renderHistory();
         renderFriends();
         renderMissions();
       } catch (e) {}
@@ -493,22 +566,77 @@
     function renderProfile() {
       if (!currentUser) return;
       const partyList = (currentUser.partyUsers || [currentUser]).map(p => `${p.username} (LVL ${p.level})`).join(', ');
+      const kd = currentUser.deaths ? (currentUser.kills / currentUser.deaths).toFixed(2) : '1.00';
+      const hs = currentUser.kills ? Math.round(((currentUser.headshots || 0) / currentUser.kills) * 100) : 0;
       document.getElementById('profile-box').innerHTML = `
         <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
-          <img src="${currentUser.avatar}" style="width:84px; height:84px; border-radius:14px; border:2px solid var(--accent);">
+          <img src="${currentUser.avatar}" style="width:88px; height:88px; border-radius:14px; border:2px solid var(--accent);">
           <div>
-            <h2 style="font-size:26px;">${currentUser.username}</h2>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <h2 style="font-size:26px;">${currentUser.username}</h2>
+              <span class="mode-tag">${currentUser.medal || '⚡ FACEIT Founder'}</span>
+            </div>
             <p style="color:var(--muted); margin-top:4px;">Твой SteamID64 (скинь другу): <strong style="color:#fff; user-select:all;">${currentUser.steamId}</strong></p>
-            <div style="display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:14px; margin-top:10px; flex-wrap:wrap;">
               <div class="lvl-badge lvl-${currentUser.level}">${currentUser.level}</div>
               <strong style="font-size:18px;">${currentUser.elo} ELO</strong>
-              <span style="color:var(--green); font-weight:700;">${currentUser.wins || 0} побед</span>
-              <span style="color:var(--red); font-weight:700;">${currentUser.losses || 0} поражений</span>
+              <span style="color:var(--green); font-weight:700;">${currentUser.wins || 0}W</span>
+              <span style="color:var(--red); font-weight:700;">${currentUser.losses || 0}L</span>
+              <span style="color:#fff; font-weight:700;">K/D: ${kd}</span>
+              <span style="color:#fff; font-weight:700;">HS: ${hs}%</span>
             </div>
             <div style="margin-top:8px; font-size:13px; color:var(--accent);">Сейчас в пати: ${partyList}</div>
           </div>
         </div>
       `;
+    }
+
+    function renderHistory() {
+      if (!currentUser) return;
+      const h = currentUser.history || [];
+      document.getElementById('history-list').innerHTML = h.length ? h.map((m, idx) => `
+        <div class="player-row" style="cursor:pointer;" onclick="openScoreboard(${idx})">
+          <div class="p-left">
+            <span class="map-tag ${m.won ? 'tag-pick' : 'tag-ban'}">${m.won ? 'WIN' : 'LOSS'}</span>
+            <strong>${(m.map || 'de_mirage').toUpperCase()} (${m.mode})</strong>
+            <span style="color:var(--muted); font-size:12px;">${m.date}</span>
+          </div>
+          <div class="p-right">
+            <strong style="color:#fff; font-size:15px;">${m.ctScore} : ${m.tScore}</strong>
+            <span style="color:${m.delta >= 0 ? 'var(--green)' : 'var(--red)'}; font-weight:800;">${m.delta >= 0 ? '+' : ''}${m.delta} ELO</span>
+            <span style="font-size:11px; color:var(--accent);">📋 TAB</span>
+          </div>
+        </div>
+      `).join('') : '<div>Сыграй первый матч — здесь появится история с таблицей TAB и профилями ботов.</div>';
+    }
+
+    function openScoreboard(idx) {
+      const m = currentUser.history[idx];
+      document.getElementById('sb-title').innerHTML = `${m.map.toUpperCase()} • <span style="color:${m.won ? 'var(--green)' : 'var(--red)'}">${m.ctScore} : ${m.tScore} (${m.won ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ'})</span>`;
+      const renderTable = (title, color, rows) => `
+        <div style="color:${color}; font-weight:900; margin:12px 0 6px; font-size:13px;">${title}</div>
+        <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:14px;">
+          <tr style="color:var(--muted); border-bottom:1px solid var(--border); text-align:left;">
+            <th style="padding:8px;">Игрок</th><th>K</th><th>D</th><th>A</th><th>HS%</th><th>ADR</th>
+          </tr>
+          ${rows.map(r => {
+            const key = cachePlayer(r);
+            return `
+              <tr style="border-bottom:1px solid #222; cursor:pointer;" onclick="openProfileByKey('${key}')">
+                <td style="padding:8px; display:flex; align-items:center; gap:8px;">
+                  <img src="${r.avatar}" style="width:26px; height:26px; border-radius:6px; background:#1e1e26;">
+                  <strong>${r.username}</strong>
+                  <div class="lvl-badge lvl-${r.level}" style="width:22px; height:22px; font-size:11px;">${r.level}</div>
+                </td>
+                <td><strong>${r.k}</strong></td><td>${r.d}</td><td>${r.a}</td><td>${r.hs}%</td><td>${r.adr}</td>
+              </tr>
+            `;
+          }).join('')}
+        </table>
+      `;
+      document.getElementById('sb-body').innerHTML =
+        renderTable('TEAM CT', '#60a5fa', m.ct) + renderTable('TEAM T', '#f59e0b', m.t);
+      document.getElementById('scoreboard-modal').classList.remove('hidden');
     }
 
     async function addFriend() {
@@ -545,9 +673,10 @@
       const friends = currentUser.friendUsers || [];
       document.getElementById('friends-list').innerHTML = friends.length ? friends.map(f => {
         const inParty = partyIds.includes(f.steamId);
+        const key = cachePlayer(f);
         return `
           <div class="player-row ${inParty ? 'is-me' : ''}">
-            <div class="p-left">
+            <div class="p-left" style="cursor:pointer;" onclick="openProfileByKey('${key}')">
               <img src="${f.avatar}" alt="">
               <div>
                 <strong>${f.username}</strong>
@@ -649,18 +778,24 @@
     function renderTeam(elId, avgId, players) {
       const avg = Math.round(players.reduce((s, p) => s + p.elo, 0) / players.length);
       document.getElementById(avgId).textContent = `AVG ${avg} ELO`;
-      document.getElementById(elId).innerHTML = players.map(p => `
-        <div class="player-row ${p.steamId === currentUser.steamId ? 'is-me' : ''}">
-          <div class="p-left">
-            <img src="${p.avatar}" alt="">
-            <div style="font-weight:700; font-size:14px;">${p.username}</div>
+      document.getElementById(elId).innerHTML = players.map(p => {
+        const key = cachePlayer(p);
+        return `
+          <div class="player-row ${p.steamId === currentUser.steamId ? 'is-me' : ''}" style="cursor:pointer;" onclick="openProfileByKey('${key}')">
+            <div class="p-left">
+              <img src="${p.avatar}" alt="">
+              <div>
+                <div style="font-weight:700; font-size:14px;">${p.username}</div>
+                <div style="font-size:11px; color:var(--muted);">${p.medal || '🏅 Player'}</div>
+              </div>
+            </div>
+            <div class="p-right">
+              <span>${p.elo}</span>
+              <div class="lvl-badge lvl-${p.level}">${p.level}</div>
+            </div>
           </div>
-          <div class="p-right">
-            <span>${p.elo}</span>
-            <div class="lvl-badge lvl-${p.level}">${p.level}</div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderVeto() {
@@ -738,19 +873,25 @@
         const res = await fetch(`${BACKEND_URL}/api/leaderboard`);
         const list = await res.json();
         const myId = localStorage.getItem('steamId');
-        document.getElementById('leaderboard-list').innerHTML = list.map((p, i) => `
-          <div class="player-row ${p.steamId === myId ? 'is-me' : ''}">
-            <div class="p-left">
-              <strong style="width:30px; color:${i < 3 ? '#facc15' : '#9ca3af'};">#${i + 1}</strong>
-              <img src="${p.avatar}" alt="">
-              <div style="font-weight:700;">${p.username}</div>
+        document.getElementById('leaderboard-list').innerHTML = list.map((p, i) => {
+          const key = cachePlayer(p);
+          return `
+            <div class="player-row ${p.steamId === myId ? 'is-me' : ''}" style="cursor:pointer;" onclick="openProfileByKey('${key}')">
+              <div class="p-left">
+                <strong style="width:30px; color:${i < 3 ? '#facc15' : '#9ca3af'};">#${i + 1}</strong>
+                <img src="${p.avatar}" alt="">
+                <div>
+                  <div style="font-weight:700;">${p.username}</div>
+                  <div style="font-size:11px; color:var(--muted);">${p.medal || '🏅 FACEIT Player'}</div>
+                </div>
+              </div>
+              <div class="p-right">
+                <strong style="color:#fff;">${p.elo} ELO</strong>
+                <div class="lvl-badge lvl-${p.level}">${p.level}</div>
+              </div>
             </div>
-            <div class="p-right">
-              <strong style="color:#fff;">${p.elo} ELO</strong>
-              <div class="lvl-badge lvl-${p.level}">${p.level}</div>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       } catch (e) {
         document.getElementById('leaderboard-list').textContent = 'Запустите START_ARENA.bat, чтобы загрузить рейтинг.';
       }
