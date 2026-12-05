@@ -371,12 +371,13 @@
       <section id="tab-skins" class="hidden">
         <div class="box">
           <div class="box-header">
-            <span>🎨 ВЫБРАТЬ СКИН • ПРЕВЬЮ НОЖЕЙ И ОРУЖИЯ (БЕЗ АГЕНТОВ)</span>
+            <span>🎨 ВЫБРАТЬ СКИН • НОЖИ, ПЕРЧАТКИ И ОРУЖИЕ</span>
             <span id="skin-api-status" style="font-size:11px; color:var(--green);">● ЗАГРУЗКА ПРЕВЬЮ...</span>
           </div>
 
           <div class="skin-tabs" id="skin-cat-tabs">
-            <button class="skin-tab active" onclick="selectSkinCategory('knives', this)">🔪 Ножи (вкл. Наваха)</button>
+            <button class="skin-tab active" onclick="selectSkinCategory('knives', this)">🔪 Ножи</button>
+            <button class="skin-tab" onclick="selectSkinCategory('gloves', this)">🧤 Перчатки</button>
             <button class="skin-tab" onclick="selectSkinCategory('weapon_ak47', this)">AK-47</button>
             <button class="skin-tab" onclick="selectSkinCategory('weapon_awp', this)">AWP</button>
             <button class="skin-tab" onclick="selectSkinCategory('weapon_m4a1_silencer', this)">M4A1-S</button>
@@ -387,7 +388,7 @@
           </div>
 
           <div class="skin-toolbar">
-            <input id="skin-search" class="skin-search" placeholder="🔍 Поиск скина (например: Navaja, Karambit, Fade, Dragon Lore, Ruby)..." oninput="renderSkinGallery()">
+            <input id="skin-search" class="skin-search" placeholder="🔍 Поиск скина (например: Pandora, Vice, Kukri, Karambit, Fade, Dragon Lore)..." oninput="renderSkinGallery()">
             <button class="btn" onclick="saveSkinsToServer(true)">💾 Сохранить на сервер</button>
             <button class="btn btn-ghost" onclick="resetCurrentCategory()">↺ Сбросить</button>
           </div>
@@ -441,7 +442,7 @@
           <p style="color:var(--muted); font-size:14px; line-height:1.8;">
             • <strong>Ты (локально):</strong> заходишь на сайт, в игре пишешь <code>connect 127.0.0.1:27015</code>.<br>
             • <strong>Друг (через Radmin VPN):</strong> открывает в браузере <code>http://26.103.6.209:3000</code>, заходит через Steam, скидывает тебе свой SteamID64 для пати, а в игре пишет <code>connect 26.103.6.209:27015</code>.<br>
-            • Команды в чате через <code>!</code> скрыты: <code>!skins</code> (обновить скины), <code>!kickbot</code> (кикнуть бота), <code>!wh</code>, <code>!bhop</code>, <code>!speed</code>, <code>!awp</code>.
+            • Команды в чате через <code>!</code> скрыты: <code>!skins</code> (обновить скины и перчатки), <code>!kickbot</code> (кикнуть бота), <code>!wh</code>, <code>!aimbot</code>, <code>!bhop</code>, <code>!speed</code>, <code>!awp</code>.
           </p>
           <div class="connect-ip">
             Твой IP: <b>connect 127.0.0.1:27015</b><br>
@@ -523,6 +524,9 @@
       weapon_knife_widowmaker: 523,
       weapon_knife_skeleton: 525,
       weapon_knife_stiletto: 522,
+      weapon_knife_outdoor: 521,
+      weapon_knife_css: 503,
+      weapon_knife_kukri: 526,
       weapon_knife_flip: 505,
       weapon_knife_gut: 506,
       weapon_knife_tactical: 509,
@@ -532,15 +536,19 @@
       weapon_knife_ursus: 519
     };
 
+    const GLOVE_DEF_MAP = {
+      sporty_gloves: 5030,
+      slick_gloves: 5031,
+      leather_handwraps: 5032,
+      motorcycle_gloves: 5033,
+      specialist_gloves: 5034,
+      studded_bloodhound_gloves: 5027,
+      studded_hydra_gloves: 5035,
+      studded_brokenfang_gloves: 4725
+    };
+
     const BASE_SKINS = {
       knives: [
-        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 38, weaponName: '★ Navaja Knife (Наваха)', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
-        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 415, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
-        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 416, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
-        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 409, weaponName: '★ Navaja Knife (Наваха)', name: 'Tiger Tooth', color: '#eb4b4b', bg: 'linear-gradient(135deg,#b45309,#fbbf24)', image: '' },
-        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 413, weaponName: '★ Navaja Knife (Наваха)', name: 'Marble Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#dc2626,#2563eb,#facc15)', image: '' },
-        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 12, weaponName: '★ Navaja Knife (Наваха)', name: 'Crimson Web', color: '#eb4b4b', bg: 'linear-gradient(135deg,#7f1d1d,#dc2626)', image: '' },
-        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 59, weaponName: '★ Navaja Knife (Наваха)', name: 'Slaughter', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#f87171)', image: '' },
         { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 38, weaponName: '★ Karambit', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
         { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 415, weaponName: '★ Karambit', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
         { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 416, weaponName: '★ Karambit', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
@@ -548,13 +556,49 @@
         { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 558, weaponName: '★ Karambit', name: 'Lore', color: '#eb4b4b', bg: 'linear-gradient(135deg,#a16207,#facc15)', image: '' },
         { weapon: 'weapon_knife_butterfly', defIndex: 515, paint: 38, weaponName: '★ Butterfly Knife', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
         { weapon: 'weapon_knife_butterfly', defIndex: 515, paint: 415, weaponName: '★ Butterfly Knife', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
+        { weapon: 'weapon_knife_butterfly', defIndex: 515, paint: 413, weaponName: '★ Butterfly Knife', name: 'Marble Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#dc2626,#2563eb,#facc15)', image: '' },
+        { weapon: 'weapon_knife_butterfly', defIndex: 515, paint: 409, weaponName: '★ Butterfly Knife', name: 'Tiger Tooth', color: '#eb4b4b', bg: 'linear-gradient(135deg,#b45309,#fbbf24)', image: '' },
         { weapon: 'weapon_knife_butterfly', defIndex: 515, paint: 568, weaponName: '★ Butterfly Knife', name: 'Gamma Emerald', color: '#eb4b4b', bg: 'linear-gradient(135deg,#047857,#34d399)', image: '' },
         { weapon: 'weapon_knife_m9_bayonet', defIndex: 508, paint: 416, weaponName: '★ M9 Bayonet', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
+        { weapon: 'weapon_knife_m9_bayonet', defIndex: 508, paint: 568, weaponName: '★ M9 Bayonet', name: 'Gamma Emerald', color: '#eb4b4b', bg: 'linear-gradient(135deg,#047857,#34d399)', image: '' },
         { weapon: 'weapon_knife_m9_bayonet', defIndex: 508, paint: 558, weaponName: '★ M9 Bayonet', name: 'Lore', color: '#eb4b4b', bg: 'linear-gradient(135deg,#a16207,#facc15)', image: '' },
         { weapon: 'weapon_knife_m9_bayonet', defIndex: 508, paint: 12, weaponName: '★ M9 Bayonet', name: 'Crimson Web', color: '#eb4b4b', bg: 'linear-gradient(135deg,#7f1d1d,#dc2626)', image: '' },
+        { weapon: 'weapon_bayonet', defIndex: 500, paint: 38, weaponName: '★ Bayonet', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
         { weapon: 'weapon_knife_skeleton', defIndex: 525, paint: 38, weaponName: '★ Skeleton Knife', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_skeleton', defIndex: 525, paint: 12, weaponName: '★ Skeleton Knife', name: 'Crimson Web', color: '#eb4b4b', bg: 'linear-gradient(135deg,#7f1d1d,#dc2626)', image: '' },
+        { weapon: 'weapon_knife_widowmaker', defIndex: 523, paint: 419, weaponName: '★ Talon Knife', name: 'Doppler Phase 2', color: '#eb4b4b', bg: 'linear-gradient(135deg,#db2777,#7c3aed)', image: '' },
         { weapon: 'weapon_knife_widowmaker', defIndex: 523, paint: 409, weaponName: '★ Talon Knife', name: 'Tiger Tooth', color: '#eb4b4b', bg: 'linear-gradient(135deg,#b45309,#fbbf24)', image: '' },
-        { weapon: 'weapon_knife_stiletto', defIndex: 522, paint: 415, weaponName: '★ Stiletto Knife', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' }
+        { weapon: 'weapon_knife_stiletto', defIndex: 522, paint: 415, weaponName: '★ Stiletto Knife', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
+        { weapon: 'weapon_knife_outdoor', defIndex: 521, paint: 38, weaponName: '★ Nomad Knife', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_kukri', defIndex: 526, paint: 38, weaponName: '★ Kukri Knife', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_css', defIndex: 503, paint: 38, weaponName: '★ Classic Knife', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_flip', defIndex: 505, paint: 568, weaponName: '★ Flip Knife', name: 'Gamma Emerald', color: '#eb4b4b', bg: 'linear-gradient(135deg,#047857,#34d399)', image: '' },
+        { weapon: 'weapon_knife_tactical', defIndex: 509, paint: 413, weaponName: '★ Huntsman Knife', name: 'Marble Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#dc2626,#2563eb,#facc15)', image: '' },
+        { weapon: 'weapon_knife_survival_bowie', defIndex: 514, paint: 409, weaponName: '★ Bowie Knife', name: 'Tiger Tooth', color: '#eb4b4b', bg: 'linear-gradient(135deg,#b45309,#fbbf24)', image: '' },
+        { weapon: 'weapon_knife_ursus', defIndex: 519, paint: 38, weaponName: '★ Ursus Knife', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_push', defIndex: 516, paint: 416, weaponName: '★ Shadow Daggers', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 38, weaponName: '★ Navaja Knife (Наваха)', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 415, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 416, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' }
+      ],
+      gloves: [
+        { weapon: 'sporty_gloves', defIndex: 5030, paint: 10037, weaponName: '★ Sport Gloves', name: "Pandora's Box", color: '#eb4b4b', bg: 'linear-gradient(135deg,#4c1d95,#9333ea)', image: '' },
+        { weapon: 'sporty_gloves', defIndex: 5030, paint: 10048, weaponName: '★ Sport Gloves', name: 'Vice', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#06b6d4)', image: '' },
+        { weapon: 'sporty_gloves', defIndex: 5030, paint: 10038, weaponName: '★ Sport Gloves', name: 'Hedge Maze', color: '#eb4b4b', bg: 'linear-gradient(135deg,#15803d,#4ade80)', image: '' },
+        { weapon: 'sporty_gloves', defIndex: 5030, paint: 10018, weaponName: '★ Sport Gloves', name: 'Superconductor', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#94a3b8)', image: '' },
+        { weapon: 'sporty_gloves', defIndex: 5030, paint: 10073, weaponName: '★ Sport Gloves', name: 'Slingshot', color: '#eb4b4b', bg: 'linear-gradient(135deg,#dc2626,#f5f5f4)', image: '' },
+        { weapon: 'sporty_gloves', defIndex: 5030, paint: 10045, weaponName: '★ Sport Gloves', name: 'Amphibious', color: '#eb4b4b', bg: 'linear-gradient(135deg,#0284c7,#e0f2fe)', image: '' },
+        { weapon: 'sporty_gloves', defIndex: 5030, paint: 10074, weaponName: '★ Sport Gloves', name: 'Nocts', color: '#eb4b4b', bg: 'linear-gradient(135deg,#09090b,#27272a)', image: '' },
+        { weapon: 'specialist_gloves', defIndex: 5034, paint: 10033, weaponName: '★ Specialist Gloves', name: 'Crimson Kimono', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#18181b)', image: '' },
+        { weapon: 'specialist_gloves', defIndex: 5034, paint: 10034, weaponName: '★ Specialist Gloves', name: 'Emerald Web', color: '#eb4b4b', bg: 'linear-gradient(135deg,#065f46,#10b981)', image: '' },
+        { weapon: 'specialist_gloves', defIndex: 5034, paint: 10063, weaponName: '★ Specialist Gloves', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'motorcycle_gloves', defIndex: 5033, paint: 10026, weaponName: '★ Moto Gloves', name: 'Spearmint', color: '#eb4b4b', bg: 'linear-gradient(135deg,#0d9488,#a7f3d0)', image: '' },
+        { weapon: 'motorcycle_gloves', defIndex: 5033, paint: 10049, weaponName: '★ Moto Gloves', name: 'POW!', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ea580c,#fef08a)', image: '' },
+        { weapon: 'slick_gloves', defIndex: 5031, paint: 10041, weaponName: '★ Driver Gloves', name: 'King Snake', color: '#eb4b4b', bg: 'linear-gradient(135deg,#e5e7eb,#9ca3af)', image: '' },
+        { weapon: 'slick_gloves', defIndex: 5031, paint: 10070, weaponName: '★ Driver Gloves', name: 'Snow Leopard', color: '#eb4b4b', bg: 'linear-gradient(135deg,#f8fafc,#64748b)', image: '' },
+        { weapon: 'slick_gloves', defIndex: 5031, paint: 10042, weaponName: '★ Driver Gloves', name: 'Imperial Plaid', color: '#eb4b4b', bg: 'linear-gradient(135deg,#581c87,#c084fc)', image: '' },
+        { weapon: 'leather_handwraps', defIndex: 5032, paint: 10053, weaponName: '★ Hand Wraps', name: 'Cobalt Skulls', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1e40af,#38bdf8)', image: '' },
+        { weapon: 'leather_handwraps', defIndex: 5032, paint: 10021, weaponName: '★ Hand Wraps', name: 'Slaughter', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#f87171)', image: '' }
       ],
       weapon_ak47: [
         { weapon: 'weapon_ak47', paint: 180, weaponName: 'AK-47', name: 'Fire Serpent', color: '#eb4b4b', bg: 'linear-gradient(135deg,#166534,#ca8a04)', image: '' },
@@ -606,7 +650,7 @@
     let skinCatalog = JSON.parse(JSON.stringify(BASE_SKINS));
     let activeSkinCat = 'knives';
     let renderedSkinsList = [];
-    let equippedState = { knifeClass: '', knifeDefIndex: 0, knifePaint: 0, weapons: {} };
+    let equippedState = { knifeClass: '', knifeDefIndex: 0, knifePaint: 0, gloveDefIndex: 0, glovePaint: 0, weapons: {} };
 
     let currentUser = null;
     let selectedMode = '5v5';
@@ -624,7 +668,7 @@
         const allSkins = await res.json();
 
         const imgMap = new Map();
-        const extraByCat = { knives: [], weapon_ak47: [], weapon_awp: [], weapon_m4a1_silencer: [], weapon_m4a1: [], weapon_deagle: [], weapon_usp_silencer: [], weapon_glock: [] };
+        const extraByCat = { knives: [], gloves: [], weapon_ak47: [], weapon_awp: [], weapon_m4a1_silencer: [], weapon_m4a1: [], weapon_deagle: [], weapon_usp_silencer: [], weapon_glock: [] };
 
         for (const s of allSkins) {
           if (!s.weapon || !s.weapon.id || !s.paint_index || !s.image) continue;
@@ -635,13 +679,14 @@
           if (!imgMap.has(key)) imgMap.set(key, s.image);
 
           const isKnife = Boolean(KNIFE_DEF_MAP[wid]);
-          const cat = isKnife ? 'knives' : (extraByCat[wid] ? wid : null);
+          const isGlove = Boolean(GLOVE_DEF_MAP[wid]);
+          const cat = isKnife ? 'knives' : (isGlove ? 'gloves' : (extraByCat[wid] ? wid : null));
           if (!cat) continue;
 
           const shortName = s.name.includes('|') ? s.name.split('|')[1].trim() : s.name;
           extraByCat[cat].push({
             weapon: wid,
-            defIndex: isKnife ? KNIFE_DEF_MAP[wid] : 0,
+            defIndex: isKnife ? KNIFE_DEF_MAP[wid] : (isGlove ? GLOVE_DEF_MAP[wid] : 0),
             paint: pid,
             weaponName: s.weapon.name,
             name: shortName,
@@ -660,7 +705,7 @@
           });
           for (const ex of extraByCat[cat]) {
             const k = `${ex.weapon}_${ex.paint}`;
-            if (!seen.has(k) && skinCatalog[cat].length < 120) {
+            if (!seen.has(k) && skinCatalog[cat].length < 150) {
               seen.add(k);
               skinCatalog[cat].push(ex);
             }
@@ -698,9 +743,12 @@
 
       el.innerHTML = list.map((item, idx) => {
         const isKnife = activeSkinCat === 'knives';
+        const isGlove = activeSkinCat === 'gloves';
         const isEquipped = isKnife
           ? (equippedState.knifeClass === item.weapon && Number(equippedState.knifePaint) === Number(item.paint))
-          : (Number(equippedState.weapons[item.weapon] || 0) === Number(item.paint));
+          : isGlove
+            ? (Number(equippedState.gloveDefIndex) === Number(item.defIndex) && Number(equippedState.glovePaint) === Number(item.paint))
+            : (Number(equippedState.weapons[item.weapon] || 0) === Number(item.paint));
 
         return `
           <div class="skin-tile ${isEquipped ? 'equipped' : ''}" onclick="equipSkinByIndex(${idx})">
@@ -727,6 +775,9 @@
         equippedState.knifeClass = item.weapon;
         equippedState.knifeDefIndex = item.defIndex;
         equippedState.knifePaint = item.paint;
+      } else if (activeSkinCat === 'gloves') {
+        equippedState.gloveDefIndex = item.defIndex;
+        equippedState.glovePaint = item.paint;
       } else {
         equippedState.weapons[item.weapon] = item.paint;
       }
@@ -740,6 +791,9 @@
         equippedState.knifeClass = '';
         equippedState.knifeDefIndex = 0;
         equippedState.knifePaint = 0;
+      } else if (activeSkinCat === 'gloves') {
+        equippedState.gloveDefIndex = 0;
+        equippedState.glovePaint = 0;
       } else {
         equippedState.weapons[activeSkinCat] = 0;
       }
@@ -758,11 +812,13 @@
             knifeClass: equippedState.knifeClass,
             knifeDefIndex: equippedState.knifeDefIndex,
             knifePaint: equippedState.knifePaint,
+            gloveDefIndex: equippedState.gloveDefIndex,
+            glovePaint: equippedState.glovePaint,
             weapons: equippedState.weapons
           })
         });
         if (res.ok) {
-          toast(manual ? '💾 Все скины сохранены на сервер!' : `🎨 Выбрано: ${label}`);
+          toast(manual ? '💾 Все скины и перчатки сохранены!' : `🎨 Выбрано: ${label}`);
         } else {
           toast('❌ Ошибка сохранения скинов');
         }
@@ -875,6 +931,8 @@
             knifeClass: currentUser.equippedSkins.knifeClass || '',
             knifeDefIndex: currentUser.equippedSkins.knifeDefIndex || 0,
             knifePaint: currentUser.equippedSkins.knifePaint || 0,
+            gloveDefIndex: currentUser.equippedSkins.gloveDefIndex || 0,
+            glovePaint: currentUser.equippedSkins.glovePaint || 0,
             weapons: currentUser.equippedSkins.weapons || {}
           };
         }
