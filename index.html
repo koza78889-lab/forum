@@ -332,7 +332,7 @@
         <div id="match-room" class="hidden">
           <div class="match-grid">
             <div class="box">
-              <div class="box-header"><span style="color:#60a5fa;">TEAM CT (ТВОЯ)</span><span id="ct-avg">AVG —</span></div>
+              <div class="box-header"><span style="color:#60a5fa;">TEAM CT</span><span id="ct-avg">AVG —</span></div>
               <div id="team-ct"></div>
             </div>
 
@@ -343,7 +343,7 @@
               </div>
 
               <div id="connect-panel" class="hidden" style="text-align:center;">
-                <div style="font-size:12px; color:var(--green); font-weight:900; letter-spacing:1px;">СЕРВЕР ГОТОВ • ПОДКЛЮЧАЙСЯ</div>
+                <div style="font-size:12px; color:var(--green); font-weight:900; letter-spacing:1px;">СЕРВЕР ГОТОВ • ДЕМКА ПИШЕТСЯ</div>
                 <h2 id="picked-map-name" style="font-size:28px; margin-top:6px;">DE_MIRAGE</h2>
                 <div id="picked-weapon-info" style="font-size:13px; color:var(--muted); margin-top:4px;"></div>
                 <div class="connect-ip" id="connect-cmd">
@@ -376,7 +376,7 @@
           </div>
 
           <div class="skin-tabs" id="skin-cat-tabs">
-            <button class="skin-tab active" onclick="selectSkinCategory('knives', this)">🔪 Ножи</button>
+            <button class="skin-tab active" onclick="selectSkinCategory('knives', this)">🔪 Ножи (вкл. все Navaja)</button>
             <button class="skin-tab" onclick="selectSkinCategory('gloves', this)">🧤 Перчатки</button>
             <button class="skin-tab" onclick="selectSkinCategory('weapon_ak47', this)">AK-47</button>
             <button class="skin-tab" onclick="selectSkinCategory('weapon_awp', this)">AWP</button>
@@ -388,7 +388,7 @@
           </div>
 
           <div class="skin-toolbar">
-            <input id="skin-search" class="skin-search" placeholder="🔍 Поиск скина (например: Pandora, Vice, Kukri, Karambit, Fade, Dragon Lore)..." oninput="renderSkinGallery()">
+            <input id="skin-search" class="skin-search" placeholder="🔍 Поиск скина (например: Navaja, Pandora, Vice, Kukri, Karambit, Fade, Dragon Lore)..." oninput="renderSkinGallery()">
             <button class="btn" onclick="saveSkinsToServer(true)">💾 Сохранить на сервер</button>
             <button class="btn btn-ghost" onclick="resetCurrentCategory()">↺ Сбросить</button>
           </div>
@@ -410,7 +410,7 @@
         <div class="box" id="profile-box">Войдите через Steam, чтобы посмотреть профиль и инвентарь.</div>
 
         <div class="box" style="margin-top:18px;">
-          <div class="box-header"><span>📊 ИСТОРИЯ МАТЧЕЙ (НАЖМИ НА МАТЧ ДЛЯ СТАТИСТИКИ TAB)</span><span>ПОСЛЕДНИЕ 15</span></div>
+          <div class="box-header"><span>📊 ИСТОРИЯ МАТЧЕЙ (НАЖМИ НА МАТЧ ДЛЯ СТАТИСТИКИ TAB И ДЕМКИ)</span><span>ПОСЛЕДНИЕ 15</span></div>
           <div id="history-list" style="color:var(--muted);">Войдите через Steam, чтобы увидеть историю матчей.</div>
         </div>
 
@@ -441,7 +441,7 @@
           <div class="box-header"><span>⚙️ ПОДКЛЮЧЕНИЕ ДЛЯ ТЕБЯ И ДРУГА (RADMIN VPN)</span><span>26.103.6.209</span></div>
           <p style="color:var(--muted); font-size:14px; line-height:1.8;">
             • <strong>Ты (локально):</strong> заходишь на сайт, в игре пишешь <code>connect 127.0.0.1:27015</code>.<br>
-            • <strong>Друг (через Radmin VPN):</strong> открывает в браузере <code>http://26.103.6.209:3000</code>, заходит через Steam, скидывает тебе свой SteamID64 для пати, а в игре пишет <code>connect 26.103.6.209:27015</code>.<br>
+            • <strong>Друг (через Radmin VPN):</strong> открывает в браузере <code>http://26.103.6.209:3000</code>, заходит через Steam, скидывает тебе свой SteamID64 для пати (или жмёт поиск одновременно с тобой), а в игре пишет <code>connect 26.103.6.209:27015</code>.<br>
             • Команды в чате через <code>!</code> скрыты: <code>!skins</code> (обновить скины и перчатки), <code>!kickbot</code> (кикнуть бота), <code>!wh</code>, <code>!aimbot</code>, <code>!bhop</code>, <code>!speed</code>, <code>!awp</code>.
           </p>
           <div class="connect-ip">
@@ -549,6 +549,30 @@
 
     const BASE_SKINS = {
       knives: [
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 38, weaponName: '★ Navaja Knife (Наваха)', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 415, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 416, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 417, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Black Pearl', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1e1b4b,#581c87)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 418, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Phase 1', color: '#eb4b4b', bg: 'linear-gradient(135deg,#31102f,#be185d)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 419, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Phase 2', color: '#eb4b4b', bg: 'linear-gradient(135deg,#be185d,#f472b6)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 420, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Phase 3', color: '#eb4b4b', bg: 'linear-gradient(135deg,#0f172a,#0284c7)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 421, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Phase 4', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1e3a8a,#38bdf8)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 409, weaponName: '★ Navaja Knife (Наваха)', name: 'Tiger Tooth', color: '#eb4b4b', bg: 'linear-gradient(135deg,#b45309,#fbbf24)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 413, weaponName: '★ Navaja Knife (Наваха)', name: 'Marble Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#dc2626,#2563eb,#facc15)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 12, weaponName: '★ Navaja Knife (Наваха)', name: 'Crimson Web', color: '#eb4b4b', bg: 'linear-gradient(135deg,#7f1d1d,#dc2626)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 59, weaponName: '★ Navaja Knife (Наваха)', name: 'Slaughter', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#f87171)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 44, weaponName: '★ Navaja Knife (Наваха)', name: 'Case Hardened', color: '#eb4b4b', bg: 'linear-gradient(135deg,#2563eb,#eab308)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 40, weaponName: '★ Navaja Knife (Наваха)', name: 'Night Stripe', color: '#eb4b4b', bg: 'linear-gradient(135deg,#09090b,#1e293b)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 57, weaponName: '★ Navaja Knife (Наваха)', name: 'Damascus Steel', color: '#eb4b4b', bg: 'linear-gradient(135deg,#64748b,#cbd5e1)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 98, weaponName: '★ Navaja Knife (Наваха)', name: 'Ultraviolet', color: '#eb4b4b', bg: 'linear-gradient(135deg,#18181b,#7e22ce)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 414, weaponName: '★ Navaja Knife (Наваха)', name: 'Rust Coat', color: '#eb4b4b', bg: 'linear-gradient(135deg,#7c2d12,#c2410c)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 42, weaponName: '★ Navaja Knife (Наваха)', name: 'Blue Steel', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1e3a8a,#64748b)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 43, weaponName: '★ Navaja Knife (Наваха)', name: 'Stained', color: '#eb4b4b', bg: 'linear-gradient(135deg,#475569,#94a3b8)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 77, weaponName: '★ Navaja Knife (Наваха)', name: 'Boreal Forest', color: '#eb4b4b', bg: 'linear-gradient(135deg,#14532d,#4d7c0f)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 5, weaponName: '★ Navaja Knife (Наваха)', name: 'Forest DDPAT', color: '#eb4b4b', bg: 'linear-gradient(135deg,#166534,#3f6212)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 143, weaponName: '★ Navaja Knife (Наваха)', name: 'Urban Masked', color: '#eb4b4b', bg: 'linear-gradient(135deg,#334155,#94a3b8)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 72, weaponName: '★ Navaja Knife (Наваха)', name: 'Safari Mesh', color: '#eb4b4b', bg: 'linear-gradient(135deg,#78716c,#a8a29e)', image: '' },
+        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 175, weaponName: '★ Navaja Knife (Наваха)', name: 'Scorched', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1c1917,#57534e)', image: '' },
         { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 38, weaponName: '★ Karambit', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
         { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 415, weaponName: '★ Karambit', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
         { weapon: 'weapon_knife_karambit', defIndex: 507, paint: 416, weaponName: '★ Karambit', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
@@ -576,10 +600,7 @@
         { weapon: 'weapon_knife_tactical', defIndex: 509, paint: 413, weaponName: '★ Huntsman Knife', name: 'Marble Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#dc2626,#2563eb,#facc15)', image: '' },
         { weapon: 'weapon_knife_survival_bowie', defIndex: 514, paint: 409, weaponName: '★ Bowie Knife', name: 'Tiger Tooth', color: '#eb4b4b', bg: 'linear-gradient(135deg,#b45309,#fbbf24)', image: '' },
         { weapon: 'weapon_knife_ursus', defIndex: 519, paint: 38, weaponName: '★ Ursus Knife', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
-        { weapon: 'weapon_knife_push', defIndex: 516, paint: 416, weaponName: '★ Shadow Daggers', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' },
-        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 38, weaponName: '★ Navaja Knife (Наваха)', name: 'Fade', color: '#eb4b4b', bg: 'linear-gradient(135deg,#ec4899,#f97316,#facc15)', image: '' },
-        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 415, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Ruby', color: '#eb4b4b', bg: 'linear-gradient(135deg,#991b1b,#ef4444)', image: '' },
-        { weapon: 'weapon_knife_gypsy_jackknife', defIndex: 520, paint: 416, weaponName: '★ Navaja Knife (Наваха)', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' }
+        { weapon: 'weapon_knife_push', defIndex: 516, paint: 416, weaponName: '★ Shadow Daggers', name: 'Doppler Sapphire', color: '#eb4b4b', bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', image: '' }
       ],
       gloves: [
         { weapon: 'sporty_gloves', defIndex: 5030, paint: 10037, weaponName: '★ Sport Gloves', name: "Pandora's Box", color: '#eb4b4b', bg: 'linear-gradient(135deg,#4c1d95,#9333ea)', image: '' },
@@ -662,11 +683,7 @@
 
     async function loadRealSkinPreviews() {
       const statusEl = document.getElementById('skin-api-status');
-      try {
-        const res = await fetch('https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json');
-        if (!res.ok) throw new Error('API недоступно');
-        const allSkins = await res.json();
-
+      const applyCatalogData = (allSkins) => {
         const imgMap = new Map();
         const extraByCat = { knives: [], gloves: [], weapon_ak47: [], weapon_awp: [], weapon_m4a1_silencer: [], weapon_m4a1: [], weapon_deagle: [], weapon_usp_silencer: [], weapon_glock: [] };
 
@@ -696,6 +713,7 @@
           });
         }
 
+        skinCatalog = JSON.parse(JSON.stringify(BASE_SKINS));
         for (const cat of Object.keys(skinCatalog)) {
           const seen = new Set();
           skinCatalog[cat] = skinCatalog[cat].map(item => {
@@ -705,15 +723,34 @@
           });
           for (const ex of extraByCat[cat]) {
             const k = `${ex.weapon}_${ex.paint}`;
-            if (!seen.has(k) && skinCatalog[cat].length < 150) {
+            if (!seen.has(k)) {
               seen.add(k);
               skinCatalog[cat].push(ex);
             }
           }
         }
-
-        statusEl.textContent = '● ПРЕВЬЮ СКИНОВ ЗАГРУЖЕНЫ';
         renderSkinGallery();
+      };
+
+      try {
+        const cached = localStorage.getItem('cs2_skins_cache_v3');
+        if (cached) {
+          applyCatalogData(JSON.parse(cached));
+          statusEl.textContent = '● ВСЕ СКИНЫ ЗАГРУЖЕНЫ (МГНОВЕННО)';
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch('https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json');
+        if (!res.ok) throw new Error('API недоступно');
+        const allSkins = await res.json();
+        const slim = allSkins
+          .filter(s => s.weapon && s.weapon.id && s.paint_index && s.image && (KNIFE_DEF_MAP[s.weapon.id] || GLOVE_DEF_MAP[s.weapon.id] || BASE_SKINS[s.weapon.id]))
+          .map(s => ({ weapon: s.weapon, paint_index: s.paint_index, name: s.name, rarity: s.rarity, image: s.image }));
+        try { localStorage.setItem('cs2_skins_cache_v3', JSON.stringify(slim)); } catch (e) {}
+        applyCatalogData(slim);
+        statusEl.textContent = '● ВСЕ СКИНЫ И НАВАХИ ЗАГРУЖЕНЫ';
       } catch (e) {
         statusEl.textContent = '● БАЗОВЫЙ КАТАЛОГ СКИНОВ';
         renderSkinGallery();
@@ -1025,10 +1062,10 @@
           <div class="p-right">
             <strong style="color:#fff; font-size:15px;">${m.ctScore} : ${m.tScore}</strong>
             <span style="color:${m.delta >= 0 ? 'var(--green)' : 'var(--red)'}; font-weight:800;">${m.delta >= 0 ? '+' : ''}${m.delta} ELO</span>
-            <span style="font-size:11px; color:var(--accent);">📋 TAB</span>
+            <span style="font-size:11px; color:var(--accent);">📋 TAB ${m.demoFile ? '• 🎬 DEMO' : ''}</span>
           </div>
         </div>
-      `).join('') : '<div>Сыграй первый матч — здесь появится история с таблицей TAB и профилями ботов.</div>';
+      `).join('') : '<div>Сыграй первый матч — здесь появится история с реальной таблицей TAB и скачиванием демки.</div>';
     }
 
     function openScoreboard(idx) {
@@ -1055,8 +1092,11 @@
           }).join('')}
         </table>
       `;
+      const demoBtn = m.demoFile
+        ? `<div style="margin-bottom:14px;"><a href="${BACKEND_URL}/api/demos/${m.demoFile}" class="btn" style="text-decoration:none;">📥 СКАЧАТЬ ДЕМКУ (${m.demoFile})</a></div>`
+        : '';
       document.getElementById('sb-body').innerHTML =
-        renderTable('TEAM CT', '#60a5fa', m.ct) + renderTable('TEAM T', '#f59e0b', m.t);
+        demoBtn + renderTable('TEAM CT', '#60a5fa', m.ct) + renderTable('TEAM T', '#f59e0b', m.t);
       document.getElementById('scoreboard-modal').classList.remove('hidden');
     }
 
@@ -1155,7 +1195,7 @@
     async function findMatch() {
       if (!currentUser) return loginSteam();
       const btn = document.getElementById('play-btn');
-      btn.textContent = '⏳ ПОИСК...';
+      btn.textContent = '⏳ ПОИСК ИГРОКОВ...';
       btn.disabled = true;
 
       try {
@@ -1273,7 +1313,7 @@
         document.getElementById('picked-weapon-info').textContent = selectedMode === '1v1' ? `Режим дуэли: ${WEAPON_NAMES[selectedWeapon]}` : `Режим: ${selectedMode.toUpperCase()}`;
         const autoIp = window.location.hostname === RADMIN_IP ? `${RADMIN_IP}:27015` : '127.0.0.1:27015';
         document.getElementById('steam-connect').href = `steam://connect/${autoIp}`;
-        toast(`🚀 Сервер запущен на ${mapObj.name}!`);
+        toast(`🚀 Сервер запущен на ${mapObj.name}! Демка записывается.`);
       }, 800);
     }
 
