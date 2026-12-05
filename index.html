@@ -410,7 +410,7 @@
         <div class="box" id="profile-box">Войдите через Steam, чтобы посмотреть профиль и инвентарь.</div>
 
         <div class="box" style="margin-top:18px;">
-          <div class="box-header"><span>📊 ИСТОРИЯ МАТЧЕЙ (НАЖМИ НА МАТЧ ДЛЯ СТАТИСТИКИ TAB И ДЕМКИ)</span><span>ПОСЛЕДНИЕ 15</span></div>
+          <div class="box-header"><span>📊 ИСТОРИЯ МАТЧЕЙ (ДЕМКИ ДОСТУПНЫ ДЛЯ ПОСЛЕДНИХ 5 КАТОК)</span><span>ПОСЛЕДНИЕ 15</span></div>
           <div id="history-list" style="color:var(--muted);">Войдите через Steam, чтобы увидеть историю матчей.</div>
         </div>
 
@@ -442,7 +442,7 @@
           <p style="color:var(--muted); font-size:14px; line-height:1.8;">
             • <strong>Ты (локально):</strong> заходишь на сайт, в игре пишешь <code>connect 127.0.0.1:27015</code>.<br>
             • <strong>Друг (через Radmin VPN):</strong> открывает в браузере <code>http://26.103.6.209:3000</code>, заходит через Steam, скидывает тебе свой SteamID64 для пати (или жмёт поиск одновременно с тобой), а в игре пишет <code>connect 26.103.6.209:27015</code>.<br>
-            • Команды в чате через <code>!</code> скрыты: <code>!skins</code> (обновить скины и перчатки), <code>!kickbot</code> (кикнуть бота), <code>!wh</code>, <code>!aimbot</code>, <code>!bhop</code>, <code>!speed</code>, <code>!awp</code>.
+            • Команды в чате через <code>!</code> скрыты: <code>!skins</code> (обновить скины), <code>!wh</code>, <code>!aimbot</code>, <code>!bhop</code>, <code>!speed</code>, <code>!awp</code>, <code>!op</code>, <code>!chicken</code>.
           </p>
           <div class="connect-ip">
             Твой IP: <b>connect 127.0.0.1:27015</b><br>
@@ -474,6 +474,7 @@
         <h2 id="sb-title" style="font-size:22px;">MATCH SCOREBOARD</h2>
         <button class="btn btn-ghost" onclick="document.getElementById('scoreboard-modal').classList.add('hidden')">✕</button>
       </div>
+      <div id="sb-demo-bar"></div>
       <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Нажми на любого игрока или бота в таблице, чтобы открыть его полный профиль со скинами и медалями:</div>
       <div id="sb-body"></div>
     </div>
@@ -917,7 +918,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 2800);
+      setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
     function loginSteam() { window.location.href = `${BACKEND_URL}/auth/steam`; }
@@ -1052,25 +1053,52 @@
     function renderHistory() {
       if (!currentUser) return;
       const h = currentUser.history || [];
-      document.getElementById('history-list').innerHTML = h.length ? h.map((m, idx) => `
-        <div class="player-row" style="cursor:pointer;" onclick="openScoreboard(${idx})">
-          <div class="p-left">
-            <span class="map-tag ${m.won ? 'tag-pick' : 'tag-ban'}">${m.won ? 'WIN' : 'LOSS'}</span>
-            <strong>${(m.map || 'de_mirage').toUpperCase()} (${m.mode})</strong>
-            <span style="color:var(--muted); font-size:12px;">${m.date}</span>
+      document.getElementById('history-list').innerHTML = h.length ? h.map((m, idx) => {
+        const hasDemo = idx < 5 && (m.demoFile || m.id);
+        return `
+          <div class="player-row" style="cursor:pointer;" onclick="openScoreboard(${idx})">
+            <div class="p-left">
+              <span class="map-tag ${m.won ? 'tag-pick' : 'tag-ban'}">${m.won ? 'WIN' : 'LOSS'}</span>
+              <strong>${(m.map || 'de_mirage').toUpperCase()} (${m.mode})</strong>
+              <span style="color:var(--muted); font-size:12px;">${m.date}</span>
+            </div>
+            <div class="p-right">
+              <strong style="color:#fff; font-size:15px;">${m.ctScore} : ${m.tScore}</strong>
+              <span style="color:${m.delta >= 0 ? 'var(--green)' : 'var(--red)'}; font-weight:800;">${m.delta >= 0 ? '+' : ''}${m.delta} ELO</span>
+              <span style="font-size:11px; color:var(--accent);">📋 TAB ${hasDemo ? '• 🎬 DEMO' : ''}</span>
+            </div>
           </div>
-          <div class="p-right">
-            <strong style="color:#fff; font-size:15px;">${m.ctScore} : ${m.tScore}</strong>
-            <span style="color:${m.delta >= 0 ? 'var(--green)' : 'var(--red)'}; font-weight:800;">${m.delta >= 0 ? '+' : ''}${m.delta} ELO</span>
-            <span style="font-size:11px; color:var(--accent);">📋 TAB ${m.demoFile ? '• 🎬 DEMO' : ''}</span>
-          </div>
-        </div>
-      `).join('') : '<div>Сыграй первый матч — здесь появится история с реальной таблицей TAB и скачиванием демки.</div>';
+        `;
+      }).join('') : '<div>Сыграй первый матч — здесь появится история с реальной таблицей TAB и скачиванием демки.</div>';
+    }
+
+    function copyDemoPlayCommand(demoName) {
+      const cmd = `playdemo ${demoName.replace(/\.dem$/i, '')}`;
+      navigator.clipboard.writeText(cmd);
+      toast(`🎬 Скопировано: ${cmd} (вставь в консоль CS2 ~)`);
     }
 
     function openScoreboard(idx) {
       const m = currentUser.history[idx];
       document.getElementById('sb-title').innerHTML = `${m.map.toUpperCase()} • <span style="color:${m.won ? 'var(--green)' : 'var(--red)'}">${m.ctScore} : ${m.tScore} (${m.won ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ'})</span>`;
+
+      const demoName = m.demoFile || (m.id ? `match_${m.id}.dem` : '');
+      const demoBar = document.getElementById('sb-demo-bar');
+      if (idx < 5 && demoName) {
+        demoBar.innerHTML = `
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; padding:12px; background:#0e0e10; border:1px solid var(--border); border-radius:10px;">
+            <a href="${BACKEND_URL}/api/demos/${demoName}" download="${demoName}" class="btn" style="text-decoration:none;">
+              📥 СКАЧАТЬ ДЕМКУ (${demoName})
+            </a>
+            <button class="btn btn-ghost" onclick="copyDemoPlayCommand('${demoName}')">
+              ▶ СМОТРЕТЬ В CS2 (КОМАНДА)
+            </button>
+          </div>
+        `;
+      } else {
+        demoBar.innerHTML = `<div style="font-size:12px; color:#6b7280; margin-bottom:12px;">🎬 Записи демок хранятся только для последних 5 каток.</div>`;
+      }
+
       const renderTable = (title, color, rows) => `
         <div style="color:${color}; font-weight:900; margin:12px 0 6px; font-size:13px;">${title}</div>
         <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:14px;">
@@ -1092,11 +1120,8 @@
           }).join('')}
         </table>
       `;
-      const demoBtn = m.demoFile
-        ? `<div style="margin-bottom:14px;"><a href="${BACKEND_URL}/api/demos/${m.demoFile}" class="btn" style="text-decoration:none;">📥 СКАЧАТЬ ДЕМКУ (${m.demoFile})</a></div>`
-        : '';
       document.getElementById('sb-body').innerHTML =
-        demoBtn + renderTable('TEAM CT', '#60a5fa', m.ct) + renderTable('TEAM T', '#f59e0b', m.t);
+        renderTable('TEAM CT', '#60a5fa', m.ct) + renderTable('TEAM T', '#f59e0b', m.t);
       document.getElementById('scoreboard-modal').classList.remove('hidden');
     }
 
