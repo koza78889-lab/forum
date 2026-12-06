@@ -40,18 +40,12 @@
     .btn-danger { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: var(--red); }
     .content { padding: 28px; max-width: 1280px; width: 100%; margin: 0 auto; }
     .hidden { display: none !important; }
-
-    /* Родные круглые CSS-значки уровней на сайте */
-    .lvl-badge {
-      width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center;
-      justify-content: center; font-weight: 900; font-size: 13px; border: 2px solid; flex-shrink: 0;
-    }
+    .lvl-badge { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; border: 2px solid; flex-shrink: 0; }
     .lvl-1 { border-color: #d1d5db; color: #d1d5db; }
     .lvl-2, .lvl-3 { border-color: #22c55e; color: #22c55e; }
     .lvl-4, .lvl-5, .lvl-6, .lvl-7 { border-color: #facc15; color: #facc15; }
     .lvl-8, .lvl-9 { border-color: #f97316; color: #f97316; }
     .lvl-10 { border-color: #ef4444; color: #ef4444; background: rgba(239, 68, 68, 0.18); box-shadow: 0 0 12px rgba(239, 68, 68, 0.35); }
-
     .hero { background: linear-gradient(125deg, #1d1d24 0%, #141418 65%, rgba(255, 85, 0, 0.16) 100%); border: 1px solid var(--border); border-radius: 16px; padding: 30px; margin-bottom: 24px; position: relative; overflow: hidden; }
     .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
     .hero h1 { font-size: 30px; font-weight: 900; letter-spacing: 0.5px; }
@@ -141,7 +135,7 @@
       <div class="topbar-left">
         <div class="topbar-title" id="page-title">CS2 Matchmaking</div>
         <div class="online-badge">● 128 TICK • +50 ELO WIN</div>
-        <button class="ip-switch-badge" id="api-mode-pill" onclick="toggleApiTarget()" title="Переключить сервер API (Localhost / Radmin VPN)">🌐 API: AUTO</button>
+        <button class="ip-switch-badge" id="api-mode-pill" onclick="toggleApiTarget()" title="Переключить сервер API">🌐 API: AUTO</button>
         <div class="party-badge hidden" id="party-pill" onclick="showTab('profile', document.getElementById('nav-profile'))">👥 ПАТИ: 1/5</div>
       </div>
       <div class="user-box" id="user-box">
@@ -287,7 +281,7 @@
           <div class="connect-ip">Твой IP: <b>connect 127.0.0.1:27015</b><br>IP для друга: <b>connect 26.103.6.209:27015</b></div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button class="btn" onclick="copyConnect('26.103.6.209:27015')">📋 Скопировать connect для друга</button>
-            <button class="btn btn-ghost" onclick="navigator.clipboard.writeText('http://26.103.6.209:3000'); toast('📋 Ссылка для друга скопирована!')">🌐 Скопировать ссылку для друга</button>
+            <button class="btn btn-ghost" onclick="copyTextSafe('http://26.103.6.209:3000', '📋 Ссылка для друга скопирована!')">🌐 Скопировать ссылку для друга</button>
           </div>
         </div>
       </section>
@@ -326,6 +320,31 @@
 
   <script>
     const RADMIN_IP = '26.103.6.209';
+
+    function copyTextSafe(text, okMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast(okMsg);
+      } catch (e) {
+        prompt('Скопируй вручную (Ctrl+C):', text);
+      }
+      document.body.removeChild(ta);
+    }
 
     function resolveBackendUrl() {
       const saved = localStorage.getItem('forcedBackend');
@@ -622,8 +641,7 @@
 
     function copyDemoPlayCommand(demoName) {
       const cmd = `playdemo ${demoName.replace(/\.dem$/i, '')}`;
-      navigator.clipboard.writeText(cmd);
-      toast(`🎬 Скопировано: ${cmd} (вставь в консоль CS2 ~)`);
+      copyTextSafe(cmd, `🎬 Скопировано: ${cmd} (вставь в консоль CS2 ~)`);
     }
 
     function openScoreboard(idx) {
@@ -760,34 +778,10 @@
       }, 800);
     }
 
-function copyTextSafe(text, okMsg) {
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => fallbackCopy(text, okMsg));
-  } else {
-    fallbackCopy(text, okMsg);
-  }
-}
+    function copyConnect(ip = '127.0.0.1:27015') {
+      copyTextSafe(`connect ${ip}`, `📋 Скопировано: connect ${ip}`);
+    }
 
-function fallbackCopy(text, okMsg) {
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  ta.style.position = 'fixed';
-  ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.focus();
-  ta.select();
-  try {
-    document.execCommand('copy');
-    toast(okMsg);
-  } catch (e) {
-    prompt('Скопируй вручную (Ctrl+C):', text);
-  }
-  document.body.removeChild(ta);
-}
-
-function copyConnect(ip = '127.0.0.1:27015') {
-  copyTextSafe(`connect ${ip}`, `📋 Скопировано: connect ${ip}`);
-}
     function leaveMatch() { document.getElementById('match-room').classList.add('hidden'); document.getElementById('lobby-view').classList.remove('hidden'); loadUser(); }
 
     async function loadLeaderboard() {
