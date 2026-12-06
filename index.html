@@ -760,7 +760,34 @@
       }, 800);
     }
 
-    function copyConnect(ip = '127.0.0.1:27015') { navigator.clipboard.writeText(`connect ${ip}`); toast(`📋 Скопировано: connect ${ip}`); }
+function copyTextSafe(text, okMsg) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+  } else {
+    fallbackCopy(text, okMsg);
+  }
+}
+
+function fallbackCopy(text, okMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    toast(okMsg);
+  } catch (e) {
+    prompt('Скопируй вручную (Ctrl+C):', text);
+  }
+  document.body.removeChild(ta);
+}
+
+function copyConnect(ip = '127.0.0.1:27015') {
+  copyTextSafe(`connect ${ip}`, `📋 Скопировано: connect ${ip}`);
+}
     function leaveMatch() { document.getElementById('match-room').classList.add('hidden'); document.getElementById('lobby-view').classList.remove('hidden'); loadUser(); }
 
     async function loadLeaderboard() {
